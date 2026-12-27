@@ -37,7 +37,7 @@ def original(folder, file):
     if not path.exists():
         digest = hashlib.md5(name.encode()).hexdigest()
         url = f"https://upload.wikimedia.org/wikipedia/commons/{digest[0]}/{digest[:2]}/{urllib.parse.quote(name)}"
-        request = urllib.request.Request(url, headers={"User-Agent": "naizust-builder/1.0"})
+        request = urllib.request.Request(url, headers={"User-Agent": "naizust-builder/1.0 (https://github.com/3dendroid/poetry_app)"})
         path.write_bytes(urllib.request.urlopen(request, timeout=60).read())
         time.sleep(1)
     return Image.open(path)
