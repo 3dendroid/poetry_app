@@ -39,6 +39,9 @@ jobs:
               time.sleep(2)
         env:
           PORTRAITS: |
+            Евгений Баратынский	https://upload.wikimedia.org/wikipedia/commons/6/61/PGRS_2_008_Baratynsky_-_crop.jpg
+            Константин Батюшков	https://upload.wikimedia.org/wikipedia/commons/f/ff/Batushkov_by_Utkin.JPG
+            Александр Бестужев	https://upload.wikimedia.org/wikipedia/commons/0/0f/Bestuzhev_Alexandr_Alexandrovich.jpg
             Александр Блок	https://upload.wikimedia.org/wikipedia/commons/9/98/Alexander_Blok.jpeg
             Валерий Брюсов	https://upload.wikimedia.org/wikipedia/commons/e/ee/Valery_Bryusov_c._1900.jpg
             Дмитрий Веневитинов	https://upload.wikimedia.org/wikipedia/commons/8/8e/Dmitry_Venevitinov%2C_1827.jpg
