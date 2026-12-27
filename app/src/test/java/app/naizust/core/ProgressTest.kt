@@ -1,0 +1,31 @@
+package app.naizust.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ProgressTest {
+    private fun flags(old: List<LineState>, text: String) = carryProgress(old, text).map { it.clean }
+
+    @Test
+    fun `unchanged lines keep progress`() {
+        val old = listOf(LineState("Ветер", true), LineState("Буря", true), LineState("Море", false))
+        assertEquals(listOf(true, false, true, false), flags(old, "Ветер\nНовая\nБуря\nМоре"))
+    }
+
+    @Test
+    fun `punctuation edit keeps progress`() =
+        assertEquals(listOf(true), flags(listOf(LineState("Ветер", true)), "ветер,"))
+
+    @Test
+    fun `refrain is matched in order`() {
+        val old = listOf(LineState("Припев", true), LineState("Куплет", false), LineState("Припев", false))
+        assertEquals(listOf(true, false, false), flags(old, "Припев\nКуплет\nПрипев"))
+    }
+
+    @Test
+    fun `line counter agrees with the number`() {
+        assertEquals("14 из 20 строк", linesOf(14, 20))
+        assertEquals("1 из 21 строки", linesOf(1, 21))
+        assertEquals("0 из 11 строк", linesOf(0, 11))
+    }
+}
