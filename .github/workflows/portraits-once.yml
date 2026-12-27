@@ -17,10 +17,8 @@ jobs:
       - name: Download one by one
         shell: python
         run: |
-          import io, os, time, urllib.error, urllib.request
+          import os, time, urllib.error, urllib.request
           from pathlib import Path
-          os.system("pip install -q pillow")
-          from PIL import Image
           Path("out").mkdir()
           refused = 0
           for i, line in enumerate(os.environ["PORTRAITS"].strip().splitlines()):
@@ -35,9 +33,7 @@ jobs:
                       break
                   time.sleep(min(int(e.headers.get("Retry-After") or 60), 600))
                   continue
-              picture = Image.open(io.BytesIO(data)).convert("RGB")
-              picture.thumbnail((1200, 1600))
-              picture.save(f"out/{i:02}.jpg", quality=90)
+              Path(f"out/{i:02}.img").write_bytes(data)
               Path(f"out/{i:02}.txt").write_text(name)
               print("ok", name, flush=True)
               time.sleep(2)
