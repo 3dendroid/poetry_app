@@ -6,6 +6,13 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// Ключ хранится у владельца приложения, см. docs/release.md
+val keystore: String? = System.getenv("NAIZUST_KEYSTORE")
+val buildsRelease = gradle.startParameter.taskNames.any { Regex("(assemble|bundle|package)Release$").containsMatchIn(it) }
+check(keystore != null || !buildsRelease) {
+    "Для release-сборки задайте NAIZUST_KEYSTORE и NAIZUST_KEYSTORE_PASSWORD, см. docs/release.md"
+}
+
 android {
     namespace = "app.naizust"
     compileSdk {
@@ -18,8 +25,20 @@ android {
         applicationId = "app.naizust"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
         versionName = "1.0"
+    }
+
+    if (keystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("NAIZUST_KEYSTORE_PASSWORD")
+                keyAlias = "naizust"
+                keyPassword = storePassword
+            }
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
     }
 
     buildFeatures {

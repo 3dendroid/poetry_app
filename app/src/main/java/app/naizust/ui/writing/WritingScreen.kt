@@ -3,11 +3,13 @@ package app.naizust.ui.writing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -68,7 +71,7 @@ fun WritingScreen(title: String, state: WritingState, input: String, actions: Wr
             }
         },
     ) { padding ->
-        val modifier = Modifier.padding(padding).fillMaxSize()
+        val modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()
         when (state) {
             WritingState.Loading -> Unit
             is WritingState.Resume -> Resume(state, actions, modifier)
@@ -106,14 +109,20 @@ private fun Done(line: DoneLine) {
         append(line.text)
         line.typos.forEach { addStyle(SpanStyle(textDecoration = TextDecoration.Underline), it.first, it.last + 1) }
     }
-    Text(
-        text,
-        style = PoemText,
-        color = if (line.clean) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .padding(horizontal = 24.dp, vertical = 2.dp)
-            .semantics { if (!line.clean) stateDescription = notClean },
-    )
+    Row(Modifier.padding(horizontal = 24.dp, vertical = 2.dp)) {
+        Text(
+            if (line.clean) "✓" else "·",
+            style = PoemText,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.width(24.dp).clearAndSetSemantics { },
+        )
+        Text(
+            text,
+            style = PoemText,
+            color = if (line.clean) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { if (!line.clean) stateDescription = notClean },
+        )
+    }
 }
 
 @Composable
@@ -224,7 +233,7 @@ private fun ChoosePart(state: WritingState.ChoosePart, actions: WritingActions, 
 
 @Composable
 private fun Summary(state: WritingState.Summary, actions: WritingActions, onBack: () -> Unit, modifier: Modifier) {
-    Column(modifier.navigationBarsPadding()) {
+    Column(modifier) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             item {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

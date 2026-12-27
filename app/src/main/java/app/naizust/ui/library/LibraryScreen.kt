@@ -3,6 +3,7 @@ package app.naizust.ui.library
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -42,7 +43,7 @@ fun LibraryScreen(
     onBack: () -> Unit,
 ) {
     Scaffold(topBar = { TopBar(stringResource(R.string.library_title), onBack) }) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().imePadding()) {
+        Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize().imePadding()) {
             SearchField(query, onQuery)
             when (content) {
                 LibraryContent.Loading -> Unit
