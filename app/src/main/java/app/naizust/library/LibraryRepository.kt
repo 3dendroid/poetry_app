@@ -34,11 +34,11 @@ class LibraryRepository(private val open: suspend () -> SQLiteDatabase) {
             LibraryAuthor(it.getString(0), it.getInt(1))
         }
 
-    /** Стихи лежат в базе уже по порядку названий. */
+    /** Poems are already stored in title order. */
     suspend fun byAuthor(name: String): List<LibraryItem> =
         query("SELECT id, title, author FROM poems WHERE author = ? ORDER BY rowid", name, row = ::item)
 
-    /** Сначала совпадения с началом названия, потом слова подряд, потом остальное. */
+    /** Titles starting with the query first, then the words in a row, then everything else. */
     suspend fun search(query: String): List<LibraryItem> {
         val form = searchForm(query)
         if (form.isEmpty()) return emptyList()

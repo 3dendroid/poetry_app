@@ -26,7 +26,7 @@ sealed interface HomeMessage {
 private const val MAX_BACKUP_BYTES = 20_000_000
 
 class HomeViewModel(private val repository: PoemsRepository) : ViewModel() {
-    /** null, пока список не прочитан: иначе на миг мелькнёт «пусто». */
+    /** null until the list is loaded; otherwise the empty state would flash. */
     val poems: StateFlow<List<PoemSummary>?> =
         repository.list().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -40,7 +40,7 @@ class HomeViewModel(private val repository: PoemsRepository) : ViewModel() {
             _message.value = try {
                 val json = repository.exportJson()
                 withContext(Dispatchers.IO) {
-                    (open() ?: throw IOException("Файл не открылся")).use { it.write(json.toByteArray()) }
+                    (open() ?: throw IOException("Could not open the file")).use { it.write(json.toByteArray()) }
                 }
                 HomeMessage.Saved
             } catch (_: IOException) {
@@ -61,8 +61,8 @@ class HomeViewModel(private val repository: PoemsRepository) : ViewModel() {
         }
     }
 
-    /** Выбрать можно любой файл, поэтому слишком большие не читаются до конца. */
-    private fun read(stream: InputStream?): String = (stream ?: throw IOException("Файл не открылся")).use { input ->
+    /** Any file can be picked, so files that are too big are not read to the end. */
+    private fun read(stream: InputStream?): String = (stream ?: throw IOException("Could not open the file")).use { input ->
         val buffer = ByteArray(MAX_BACKUP_BYTES + 1)
         var size = 0
         while (size < buffer.size) {
@@ -70,7 +70,7 @@ class HomeViewModel(private val repository: PoemsRepository) : ViewModel() {
             if (n < 0) break
             size += n
         }
-        if (size > MAX_BACKUP_BYTES) throw IOException("Файл слишком большой")
+        if (size > MAX_BACKUP_BYTES) throw IOException("The file is too big")
         String(buffer, 0, size)
     }
 }

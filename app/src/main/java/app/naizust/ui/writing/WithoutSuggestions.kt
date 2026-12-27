@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 
-/** Просит клавиатуру не предлагать слова: autoCorrectEnabled = false отключает только автозамену. */
+/** Asks the keyboard not to suggest words: autoCorrectEnabled = false only turns off autocorrection. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun WithoutSuggestions(content: @Composable () -> Unit) {

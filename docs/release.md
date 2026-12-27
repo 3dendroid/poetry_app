@@ -1,24 +1,24 @@
-# Как получить приложение на телефон
+# How to get the app onto a phone
 
-## 1. Создать ключ подписи (один раз)
+## 1. Create a signing key (once)
 
-Ключ доказывает телефону, что обновление сделали вы. **Если его потерять, обновить установленное приложение будет нельзя.** Никому его не отправляйте и не кладите в репозиторий.
+The key proves to the phone that an update comes from you. **If you lose it, you can no longer update the installed app.** Do not send it to anyone and do not put it in the repository.
 
-На своём компьютере установите Java (например, [Temurin](https://adoptium.net)) и выполните в терминале:
+Install Java on your computer (for example, [Temurin](https://adoptium.net)) and run this in a terminal:
 
 ```bash
 keytool -genkeypair -keystore naizust.jks -storetype PKCS12 -alias naizust -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-Программа попросит придумать пароль и задаст несколько вопросов; на них можно отвечать нажатием Enter, а в конце подтвердить. Имя `naizust` в команде не меняйте.
+It asks you to choose a password and then asks a few questions. You can answer those by pressing Enter and confirm at the end. Do not change the name `naizust` in the command.
 
-Сохраните файл `naizust.jks` и пароль в двух разных местах, например на флешке и в менеджере паролей.
+Keep the file `naizust.jks` and the password in two different places, for example on a USB stick and in a password manager.
 
-## 2. Передать ключ сборке на GitHub (один раз)
+## 2. Give the key to the GitHub build (once)
 
-Переведите файл в текст.
+Turn the file into text.
 
-Mac или Linux:
+Mac or Linux:
 
 ```bash
 base64 < naizust.jks > naizust.txt
@@ -30,33 +30,33 @@ Windows (PowerShell):
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\naizust.jks")) | Set-Content naizust.txt
 ```
 
-В репозитории на GitHub откройте **Settings → Secrets and variables → Actions → New repository secret** и создайте два секрета:
+In the GitHub repository open **Settings → Secrets and variables → Actions → New repository secret** and create two secrets:
 
-| Имя | Значение |
+| Name | Value |
 |---|---|
-| `NAIZUST_KEYSTORE_BASE64` | всё содержимое `naizust.txt` |
-| `NAIZUST_KEYSTORE_PASSWORD` | пароль от ключа |
+| `NAIZUST_KEYSTORE_BASE64` | the whole content of `naizust.txt` |
+| `NAIZUST_KEYSTORE_PASSWORD` | the key password |
 
-Потом удалите `naizust.txt`.
+Then delete `naizust.txt`.
 
-## 3. Собрать и установить
+## 3. Build and install
 
-1. На GitHub: **Actions → Android → Run workflow**, выберите ветку. Кнопка появляется, когда файл сборки есть в основной ветке.
-2. Когда сборка закончится, откройте её и скачайте `naizust-apk` внизу страницы. Внутри архива — `app-release.apk`.
-3. Откройте файл на телефоне и разрешите установку из этого источника.
+1. On GitHub: **Actions → Android → Run workflow**, then choose the branch. The button appears once the workflow file is on the default branch.
+2. When the build finishes, open it and download `naizust-apk` at the bottom of the page. The archive contains `app-release.apk`.
+3. Open the file on the phone and allow installing from this source.
 
-Новую версию ставьте поверх старой, не удаляя её: стихи и прогресс сохранятся.
+Install a new version over the old one without deleting it: poems and progress are kept.
 
-## Проверить на телефоне
+## Check on the phone
 
-- В режиме «в самолёте»: найти стихотворение, добавить, записать по памяти.
-- Клавиатура не подсказывает слова, когда вы пишете по памяти.
-- Собрать ещё раз, поставить поверх — стихи и прогресс на месте.
+- In airplane mode: find a poem, add it, write it from memory.
+- The keyboard does not suggest words while you write from memory.
+- Build again and install over the old version: poems and progress are still there.
 
-## Перед публикацией в Google Play
+## Before publishing on Google Play
 
-- Сверить список авторов `tools/library/authors.txt`: даты смерти, посмертно изданные тексты, правила стран, где приложение будет доступно. Спорных авторов убрать и пересобрать библиотеку.
-- В Play App Signing загрузить этот же ключ, а не создавать новый: иначе версия из магазина не встанет поверх установленной.
-- Google Play принимает формат AAB, а не APK: понадобится команда `:app:bundleRelease`.
-- Подготовить политику конфиденциальности и описание.
-- Уточнить действующие требования Google к закрытому тесту для новых аккаунтов.
+- Check the list of authors in `tools/library/authors.txt`: dates of death, posthumously published texts, the rules of the countries where the app will be available. Remove doubtful authors and rebuild the library.
+- Upload this same key to Play App Signing instead of creating a new one. Otherwise the store version will not install over the existing one.
+- Google Play accepts AAB, not APK: you will need the `:app:bundleRelease` command.
+- Prepare a privacy policy and a store description.
+- Check Google's current closed testing requirements for new accounts.

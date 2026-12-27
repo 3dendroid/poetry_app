@@ -40,7 +40,7 @@ class EndToEndTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private var launch by mutableIntStateOf(1)
 
-    /** Каждый запуск открывает файл личной базы заново. */
+    /** Every launch reopens the personal database file. */
     private fun container(): AppContainer {
         val db = Room.databaseBuilder(context, PoemsDatabase::class.java, "naizust.db").build()
         return AppContainer(
@@ -71,7 +71,7 @@ class EndToEndTest {
         }
     }
 
-    /** Второе нажатие приходится на анимацию перехода. */
+    /** The second tap lands in the middle of the transition animation. */
     private fun doubleTap(node: SemanticsNodeInteraction) {
         compose.mainClock.autoAdvance = false
         node.performClick()

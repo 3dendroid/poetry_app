@@ -29,10 +29,10 @@ class EditViewModel(
     private var original = Fields()
     private val _state = MutableStateFlow<EditState?>(null)
 
-    /** null, пока правимое стихотворение не прочитано. */
+    /** null until the poem being edited is loaded. */
     val state: StateFlow<EditState?> = _state
 
-    /** Номер сохранённого стихотворения: пора закрывать экран. */
+    /** Id of the saved poem: time to close the screen. */
     val savedId = MutableStateFlow<Long?>(null)
     private var saving = false
 

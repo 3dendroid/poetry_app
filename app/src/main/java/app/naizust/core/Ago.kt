@@ -18,7 +18,7 @@ fun ago(then: Instant, now: Instant, zone: ZoneId): String {
 
 private fun count(n: Int, one: String, few: String, many: String) = "$n ${plural(n, one, few, many)} назад"
 
-/** Своя функция, а не ресурс plurals: тот выбирает форму по языку телефона, а интерфейс всегда русский. */
+/** Not a plurals resource: that picks the form by the phone language, while the UI is always Russian. */
 internal fun plural(n: Int, one: String, few: String, many: String): String = when {
     n % 100 in 11..14 -> many
     n % 10 == 1 -> one

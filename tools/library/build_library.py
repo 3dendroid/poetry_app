@@ -1,4 +1,4 @@
-"""Собирает базу стихов приложения из корпуса IlyaGusev/PoetryCorpus.
+"""Builds the poem database of the app from the IlyaGusev/PoetryCorpus corpus.
 
 python3 tools/library/build_library.py <all.xml> app/src/main/assets
 """
@@ -23,13 +23,13 @@ SECTION = re.compile(r"[IVXLCDMХСМ]+[.)]?")
 MONTHS = "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря"
 DATE = re.compile(rf"(?:(?:\d+|{MONTHS}|между|и|начало|года|г)\b[\W_]*)*\b1[5-9]\d\d\b[^\w]*(?:года|г)?\W*(?:[А-ЯЁ]\w+\W*)?", re.I)
 
-# Латинские буквы, неотличимые от русских: набраны вместо них по ошибке
+# Latin letters that look exactly like Russian ones and were typed instead of them by mistake
 LOOKALIKE = str.maketrans("aceopxykiABCEHKMOPTXY", "асеорхукиАВСЕНКМОРТХУ")
 CYRILLIC_WORD = re.compile(r"[А-Яа-яЁё]+")
 ONLY_LOOKALIKE = re.compile(r"[aceopxykABCEHKMOPTXY]+")
 MISPRINTS = {"npoxoдишь": "проходишь", "aвгуcma": "августа", "сиtи": "сити", "laquoГовори": "«Говори", "3ыбиным": "Зыбиным"}
 CP1252 = str.maketrans({"\x84": "„", "\x94": "”", "\x97": "—"})
-# Слова должны выделяться так же, как в app.naizust.core.words
+# Words must be split the same way as in app.naizust.core.words
 WORD = re.compile(r"[^\W_](?:[^\W_]|[\u0300-\u036f])*(?:['’ʼ`](?:[^\W_]|[\u0300-\u036f])+)*")
 
 SCHEMA = """
@@ -63,7 +63,7 @@ def clean_text(raw):
 
 
 def fix_letters(line):
-    """Слова, которые нельзя набрать на русской клавиатуре: латинские буквы среди русских, скобки внутри слова."""
+    """Fixes words that cannot be typed on a Russian keyboard: Latin letters among Russian ones, brackets in a word."""
     line = re.sub(r"(?<=\w)[\[<](\w+)[\]>]", r"\1", line)
     line = re.sub(r"\w+", lambda m: MISPRINTS.get(m[0], m[0]), line)
     foreign = [w for w in re.findall(r"[^\W\d_]+", line) if w.isascii()]
@@ -78,7 +78,7 @@ def fix_letters(line):
 
 
 def cut_notes(lines):
-    """Отрезает примечания редакторов, приклеенные к концу стихотворения."""
+    """Cuts off editors' notes glued to the end of a poem."""
     for i, line in enumerate(lines[1:], 1):
         if NOTE.match(line) or (len(lines) - i <= 10 and STAR_NOTE.match(line)):
             return lines[:i]
@@ -86,7 +86,7 @@ def cut_notes(lines):
 
 
 def split_prose(line):
-    """Строку прозы невозможно писать целиком — делим её на предложения."""
+    """A line of prose is too long to write in one go, so it is split into sentences."""
     return re.split(r"(?<=[.!?…])\s+(?=[А-ЯЁ])", line) if len(line) > PROSE_LINE else [line]
 
 
@@ -147,5 +147,5 @@ if __name__ == "__main__":
             print(p[0], p[1], "|", p[3], "|", p[5].replace("\n", " / "))
         for word in re.findall(r"[^\W\d_]+", p[3] + "\n" + p[5]):
             if re.search("[A-Za-z]", word) and CYRILLIC_WORD.search(word):
-                print("смешанные буквы:", p[1], "|", p[3], "|", word)
-    print("Всего:", len(result), "авторов:", len({p[1] for p in result}))
+                print("mixed letters:", p[1], "|", p[3], "|", word)
+    print("Total:", len(result), "authors:", len({p[1] for p in result}))

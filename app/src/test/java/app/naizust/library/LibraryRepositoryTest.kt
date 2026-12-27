@@ -71,7 +71,7 @@ class LibraryRepositoryTest {
     fun `interrupted copy is not used and is repeated`() {
         val broken = object : InputStream() {
             var left = 3
-            override fun read(): Int = if (left-- > 0) 1 else throw IOException("нет места")
+            override fun read(): Int = if (left-- > 0) 1 else throw IOException("no space")
         }
         assertThrows(IOException::class.java) { libraryFile(tmp.root, "v1") { broken } }
         assertFalse(File(tmp.root, "library-v1.db").exists())
@@ -84,6 +84,6 @@ class LibraryRepositoryTest {
         val new = libraryFile(tmp.root, "v2") { "новая".byteInputStream() }
         assertEquals("новая", new.readText())
         assertEquals(listOf(new.name), tmp.root.list()!!.toList())
-        libraryFile(tmp.root, "v2") { error("копировать второй раз не нужно") }
+        libraryFile(tmp.root, "v2") { error("must not be copied twice") }
     }
 }

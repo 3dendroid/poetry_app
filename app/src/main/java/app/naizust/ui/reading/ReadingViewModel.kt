@@ -19,19 +19,19 @@ data class ReadingState(
     val author: String,
     val year: String?,
     val text: String,
-    /** Номер в «Моих стихах», null — ещё не добавлено. */
+    /** Id in the personal list, null if not added yet. */
     val myId: Long?,
     val own: Boolean,
 )
 
-/** Задан ровно один из [libraryId] и [myId]. */
+/** Exactly one of [libraryId] and [myId] is set. */
 class ReadingViewModel(
     private val poems: PoemsRepository,
     private val library: LibraryRepository,
     private val libraryId: String?,
     private val myId: Long?,
 ) : ViewModel() {
-    /** null — ещё не прочитано или уже удалено. */
+    /** null if not loaded yet or already deleted. */
     val state: StateFlow<ReadingState?> =
         (if (libraryId != null) fromLibrary(libraryId) else mine(myId!!))
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

@@ -6,11 +6,11 @@ plugins {
     alias(libs.plugins.room)
 }
 
-// Ключ хранится у владельца приложения, см. docs/release.md
+// The key is kept by the app owner, see docs/release.md
 val keystore: String? = System.getenv("NAIZUST_KEYSTORE")
 val buildsRelease = gradle.startParameter.taskNames.any { Regex("(assemble|bundle|package)Release$").containsMatchIn(it) }
 check(keystore != null || !buildsRelease) {
-    "Для release-сборки задайте NAIZUST_KEYSTORE и NAIZUST_KEYSTORE_PASSWORD, см. docs/release.md"
+    "A release build needs NAIZUST_KEYSTORE and NAIZUST_KEYSTORE_PASSWORD, see docs/release.md"
 }
 
 android {

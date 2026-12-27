@@ -20,7 +20,7 @@ data class BackupPoem(
     val text: String,
     val addedAt: Long,
     val lastAcceptedAt: Long?,
-    /** Номера чистых строк, с нуля. */
+    /** Zero-based numbers of the clean lines. */
     val cleanLines: List<Int>,
 )
 
@@ -30,11 +30,11 @@ data class BackupFile(
     val poems: List<BackupPoem>,
 )
 
-class BadBackupException(cause: Throwable? = null) : Exception("Файл не похож на сохранённые стихи", cause)
+class BadBackupException(cause: Throwable? = null) : Exception("Not a file with saved poems", cause)
 
 internal fun encodeBackup(poems: List<BackupPoem>): String = Json.encodeToString(BackupFile(poems = poems))
 
-/** Проверяет файл целиком, прежде чем что-либо попадёт в базу. */
+/** Validates the whole file before anything reaches the database. */
 internal fun decodeBackup(json: String): List<BackupPoem> {
     val file = try {
         Json.decodeFromString<BackupFile>(json)
@@ -49,6 +49,6 @@ internal fun decodeBackup(json: String): List<BackupPoem> {
     return file.poems.map { it.copy(text = it.text.withoutInvisible()) }
 }
 
-/** Одно и то же стихотворение: из библиотеки — по её номеру, своё — по содержанию. */
+/** Identity of a poem: a library poem by its id, an own one by its content. */
 internal fun sameness(libraryId: String?, author: String, title: String, text: String): String =
     libraryId ?: listOf(author, title, text).joinToString("|", transform = ::searchForm)

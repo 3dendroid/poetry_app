@@ -3,7 +3,7 @@ name: Android
 on:
   push:
     paths-ignore: ["docs/**", "*.md"]
-  # Ручной запуск собирает подписанный APK, см. docs/release.md
+  # A manual run builds a signed APK, see docs/release.md
   workflow_dispatch:
 
 permissions:
@@ -24,11 +24,11 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - name: Тесты библиотеки
+      - name: Library tests
         run: pip install pytest && python -m pytest -q tools/library
-      - name: Тесты приложения
+      - name: App tests
         run: ./gradlew :app:testDebugUnitTest
-      - name: Подписанный APK
+      - name: Signed APK
         if: github.event_name == 'workflow_dispatch'
         env:
           KEYSTORE_BASE64: ${{ secrets.NAIZUST_KEYSTORE_BASE64 }}
@@ -36,7 +36,7 @@ jobs:
           NAIZUST_KEYSTORE: ${{ runner.temp }}/naizust.jks
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::Не задан секрет NAIZUST_KEYSTORE_BASE64, см. docs/release.md"
+            echo "::error::The NAIZUST_KEYSTORE_BASE64 secret is not set, see docs/release.md"
             exit 1
           fi
           trap 'rm -f "$NAIZUST_KEYSTORE"' EXIT

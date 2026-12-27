@@ -74,7 +74,7 @@ class BackupTest {
         for (file in bad) {
             try {
                 other.importJson(file)
-                fail("Принят негодный файл: $file")
+                fail("Accepted a bad file: $file")
             } catch (_: BadBackupException) {
             }
         }

@@ -25,7 +25,7 @@ class LibraryViewModelTest {
     private var full = false
     private val vm by lazy {
         LibraryViewModel(
-            LibraryRepository { if (full) throw IOException("нет места") else openLibrary(context) },
+            LibraryRepository { if (full) throw IOException("no space") else openLibrary(context) },
             SavedStateHandle(),
         )
     }

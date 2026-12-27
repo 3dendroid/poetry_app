@@ -26,5 +26,5 @@ fun NaizustTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, content = content)
 }
 
-/** Текст стихотворения при чтении и записи. */
+/** Poem text when reading and writing. */
 val PoemText = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 30.sp)

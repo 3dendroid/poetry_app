@@ -14,7 +14,7 @@ private const val TYPO_MIN_LETTERS = 5
 fun checkLine(expected: String, typed: String): LineCheck {
     val want = words(expected).map { it.normalized }
     val got = words(typed)
-    // cost[i][j] — наименьшее число ошибок между словами want с i и got с j
+    // cost[i][j] is the smallest number of mistakes between want from i and got from j
     val cost = Array(want.size + 1) { IntArray(got.size + 1) }
     for (i in want.size downTo 0) for (j in got.size downTo 0) {
         cost[i][j] = when {
@@ -67,7 +67,7 @@ private fun isOneEditApart(a: String, b: String): Boolean {
     return a.substring(start + 1) == b.substring(if (a.length == b.length) start + 1 else start)
 }
 
-/** Дописывает следующее слово после верного начала; всё, что было дальше, стирается. */
+/** Adds the next word after a correct beginning; everything typed after that is dropped. */
 fun hint(expected: String, typed: String): String {
     val want = words(expected)
     val correct = want.zip(words(typed)).takeWhile { (w, t) -> matches(w.normalized, t.normalized) }.size

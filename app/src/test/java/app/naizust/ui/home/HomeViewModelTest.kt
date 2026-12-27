@@ -52,7 +52,7 @@ class HomeViewModelTest {
 
     @Test
     fun `failures are reported`() = runTest {
-        vm.save { throw IOException("нет места") }
+        vm.save { throw IOException("no space") }
         assertEquals(HomeMessage.SaveFailed, message())
         vm.load { ByteArrayInputStream("фото".toByteArray()) }
         assertEquals(HomeMessage.BadFile, message())

@@ -2,7 +2,7 @@ package app.naizust.core
 
 import java.text.Normalizer
 
-/** Слово строки: [range] — место в исходной строке, [normalized] — вид для сравнения. */
+/** A word of a line: [range] is its place in the original line, [normalized] is the form used for comparison. */
 data class Word(val range: IntRange, val normalized: String)
 
 private const val WORD_CHARS = "[\\p{L}\\p{M}\\p{N}]"
@@ -20,11 +20,11 @@ private fun normalize(word: String): String {
 
 fun searchForm(text: String): String = words(text).joinToString(" ") { it.normalized }
 
-/** Строки, которые пишут по памяти: пустые и состоящие из одних знаков пропускаются. */
+/** Lines to be written from memory: blank ones and those made only of punctuation are skipped. */
 fun writingLines(text: String): List<String> =
     text.lines().filter { words(it).isNotEmpty() }.map { line -> line.trim { it.isWhitespace() || it == '\u00A0' } }
 
 private val INVISIBLE = Regex("\\p{Cf}")
 
-/** Убирает мягкие переносы и другие невидимые знаки: они приходят с веб-страниц и рвут слова. */
+/** Removes soft hyphens and other invisible characters: they come from web pages and break words apart. */
 fun String.withoutInvisible(): String = replace(INVISIBLE, "")

@@ -2,12 +2,12 @@ package app.naizust.core
 
 data class LineState(val text: String, val clean: Boolean)
 
-/** Переносит прогресс на исправленный текст: строки, слова которых не изменились, сохраняют отметку. */
+/** Carries progress over to an edited text: lines whose words have not changed keep their mark. */
 fun carryProgress(old: List<LineState>, newText: String): List<LineState> {
     val new = writingLines(newText)
     val oldForms = old.map { searchForm(it.text) }
     val newForms = new.map(::searchForm)
-    // Обычно правят несколько строк: одинаковые начало и конец сопоставляются без таблицы
+    // Usually only a few lines are edited: the equal head and tail are matched without the table
     val head = oldForms.zip(newForms).takeWhile { (a, b) -> a == b }.size
     val tail = oldForms.drop(head).asReversed().zip(newForms.drop(head).asReversed()).takeWhile { (a, b) -> a == b }.size
     val source = arrayOfNulls<Int>(new.size)
@@ -18,7 +18,7 @@ fun carryProgress(old: List<LineState>, newText: String): List<LineState> {
     return new.mapIndexed { j, text -> LineState(text, source[j]?.let { old[it].clean } ?: false) }
 }
 
-/** Наибольшая общая подпоследовательность: пары «номер в a — номер в b». */
+/** Longest common subsequence as pairs of an index in a and an index in b. */
 private fun commonLines(a: List<String>, b: List<String>): List<Pair<Int, Int>> {
     val length = Array(a.size + 1) { IntArray(b.size + 1) }
     for (i in a.indices.reversed()) for (j in b.indices.reversed()) {

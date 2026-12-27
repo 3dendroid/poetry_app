@@ -1,162 +1,164 @@
-# Приложение для заучивания стихов — описание
+# Poem memorisation app: design
 
-Пометка **[моё решение]** — это выбрал Claude, а не заказчик. Любое такое решение можно изменить.
+**[my call]** marks a choice made by Claude rather than the owner. Any such choice can be changed.
 
-## Зачем
+The app interface is in Russian; the screens below are shown in English translation.
 
-Заказчик пользовался приложением «Стихи играючи»: находил стихотворение в готовой базе, добавлял к себе и записывал его по памяти. Нужно своё приложение с тем же сценарием: прежде всего для себя, затем — для публикации в Google Play.
+## Why
 
-Успех: заказчик учит стихи в этом приложении, а не в старом, и приложение можно выложить в магазин без переделки.
+The owner used an app called «Стихи играючи»: they found a poem in a ready-made database, added it to their own list and wrote it from memory. They want their own app with the same flow, first of all for themselves and then for publishing on Google Play.
 
-## Цели
+Success: the owner learns poems in this app instead of the old one, and the app can go to the store without being reworked.
 
-1. Найти стихотворение во встроенной библиотеке или добавить свой текст.
-2. Записать его по памяти с проверкой после каждой строки.
-3. Видеть, что выучено, что ещё нет и к чему давно не возвращались.
+## Goals
 
-## Чего не делаем
+1. Find a poem in the built-in library or add your own text.
+2. Write it from memory with a check after every line.
+3. See what is learned, what is not, and what has not been revisited for a long time.
 
-- iPhone, сервер, регистрацию, рекламу, платежи, сбор статистики.
-- Напоминания, голосовой ввод, игру с перестановкой слов, интервальные повторения.
-- Интерфейс на других языках, кроме русского.
+## Non-goals
 
-## Что считается провалом
+- iPhone, a server, sign-up, ads, payments, analytics.
+- Reminders, voice input, a word-shuffling game, spaced repetition.
+- An interface in any language other than Russian.
 
-- Добавленные стихи или прогресс пропали после обновления приложения.
-- Без интернета что-то не работает.
-- Верно вспомненная строка отвергнута из-за запятой, регистра или «ё».
+## What counts as failure
 
-## Экраны
+- Added poems or progress are lost after an app update.
+- Something does not work without the internet.
+- A correctly recalled line is rejected because of a comma, letter case or «ё».
 
-### 1. Мои стихи (главный)
+## Screens
+
+### 1. My poems (home)
 
 ```
-Мои стихи                      [+ Добавить]
+My poems                            [+ Add]
 ───────────────────────────────────────────
-Зимнее утро · Пушкин
-  учу · 14 из 20 строк · 6 дней назад
-Парус · Лермонтов
-  выучено · 3 недели назад
+Winter Morning · Pushkin
+  learning · 14 of 20 lines · 6 days ago
+The Sail · Lermontov
+  learned · 3 weeks ago
 ```
 
-- Сверху стихи, которые дольше всего не записывали. Ни разу не записанные идут раньше всех, по дате добавления. **[моё решение]**
-- «Добавить» предлагает: из библиотеки или свой текст.
-- Пустой список показывает короткое пояснение и те же две кнопки.
-- Удаление — из экрана чтения, с подтверждением: вместе со стихотворением удаляется прогресс.
+- Poems that have not been written for the longest time come first. Those never written come before all others, by date added. **[my call]**
+- "Add" offers two options: from the library or your own text.
+- An empty list shows a short explanation and the same two buttons.
+- Deleting is done from the reading screen, with a confirmation: the progress is deleted together with the poem.
 
-### 2. Библиотека
+### 2. Library
 
-- Без запроса — список авторов по фамилии, внутри автора — стихи по названию.
-- Одно поле поиска: автор, название, слова из текста. Регистр и «ё/е» не важны, последнее слово ищется по началу.
-- Если названия нет, вместо него показывается первая строка с многоточием.
-- Из результата открывается чтение с кнопкой «Учить». Если стихотворение уже в списке, вместо неё — «Записать по памяти».
+- With no query: a list of authors by surname, and each author's poems by title.
+- One search field: author, title, words from the text. Case and «ё/е» do not matter; the last word is matched by its beginning.
+- If a poem has no title, its first line with an ellipsis is shown instead.
+- A result opens the reading screen with a "Learn" button. If the poem is already in the list, the button is "Write from memory".
 
-### 3. Чтение
+### 3. Reading
 
-- Полный текст, автор, название, год, если известен.
-- Для своих стихов в списке: «Записать по памяти», «Удалить», для собственных текстов ещё «Изменить».
+- Full text, author, title, and year if known.
+- For poems in your list: "Write from memory", "Delete", and for your own texts also "Edit".
 
-### 4. Запись по памяти
+### 4. Writing from memory
 
 ```
-Парус                     строка 3 из 12
+The Sail                       line 3 of 12
 ───────────────────────────────────────────
 ✓ Белеет парус одинокой
 ✓ В тумане моря голубом!..
 > Что ищет он в стране дал|
 
-          [Подсказать слово]
+               [Hint a word]
 ```
 
-- Пользователь печатает строку и нажимает ввод на клавиатуре. Строка проверяется целиком.
-- **Верно:** строка показывается так, как в оригинале, курсор переходит на следующую.
-- **Неверно:** ввод остаётся, неверные и лишние слова подсвечены, на месте пропущенных — метка. Правильный текст не раскрывается. Можно исправить и проверить снова.
-- **«Подсказать слово»** дописывает следующее верное слово после верного начала строки; всё, что введено после него, стирается. Многократным нажатием можно открыть всю строку. **[моё решение]**
-- Строка **чистая**, если принята с первой проверки и без подсказок.
-- Пустой ввод не проверяется. Пустые строки оригинала пропускаются сами и не считаются.
-- Автозамена и подсказки клавиатуры в поле отключены.
-- Прерванная запись сохраняется, и её можно продолжить с той же строки или начать заново.
-- В конце — итог: сколько строк чистых, какие нет, кнопка «Ещё раз».
+- The user types a line and presses Enter on the keyboard. The whole line is checked.
+- **Correct:** the line is shown as in the original and the cursor moves to the next one.
+- **Incorrect:** the input stays, wrong and extra words are highlighted, and missing ones are marked. The correct text is not revealed. The line can be fixed and checked again.
+- **"Hint a word"** adds the next correct word after the correct beginning of the line; everything typed after that beginning is erased. Pressing it repeatedly can reveal the whole line. **[my call]**
+- A line is **clean** if it was accepted on the first check and without hints.
+- Empty input is not checked. Blank lines of the original are skipped automatically and not counted.
+- Keyboard autocorrection and suggestions are turned off in the field.
+- An interrupted attempt is saved and can be resumed from the same line or started over.
+- At the end there is a summary: how many lines are clean, which are not, and an "Again" button.
 
-**Сравнение строк [моё решение]**
+**Comparing lines [my call]**
 
-- Сравниваются слова. Не важны регистр, знаки препинания, лишние пробелы, «ё/е», знаки ударения. Дефис равен пробелу.
-- Опечатка прощается: в слове от 5 букв допускается одна лишняя, пропущенная или другая буква. Слово отмечается, но строка остаётся чистой.
-- То же правило действует для старых форм и окончаний: «скрипит» вместо «скрыпит» принимается, слово отмечается, а в строке показывается оригинал. Словарь для различения опечаток и других слов не нужен. В словах короче 5 букв и при большей разнице нужно точное совпадение.
+- Words are compared. Case, punctuation, extra spaces, «ё/е» and stress marks do not matter. A hyphen equals a space.
+- A typo is forgiven: a word of 5 or more letters may have one extra, missing or different letter. The word is marked, but the line stays clean.
+- The same rule covers old forms and endings: «скрипит» is accepted for «скрыпит», the word is marked, and the line shows the original. No dictionary is needed to tell typos from other words. Words shorter than 5 letters and bigger differences need an exact match.
 
-**Длинные стихи [моё решение]**
+**Long poems [my call]**
 
-- Если в стихотворении больше 16 строк, перед записью предлагается выбрать: целиком или часть.
-- Части делятся по пустым строкам текста. Если их нет, как во всей библиотеке, — по 8 строк подряд. Остаток короче 4 строк присоединяется к последней части.
+- If a poem has more than 16 lines, the user is asked before writing whether to take the whole poem or a part.
+- Parts are split at the blank lines of the text. If there are none, as in the whole library, every 8 lines make a part. A remainder shorter than 4 lines joins the last part.
 
-**Прогресс**
+**Progress**
 
-- У каждой строки хранится результат последней проверки: чистая или нет. «14 из 20 строк» — это число чистых.
-- Стихотворение **выучено**, когда все строки чистые. Если позже ошибиться, строка перестаёт быть чистой и стихотворение возвращается в «учу».
-- «6 дней назад» — время последней принятой строки.
+- Every line stores the result of its last check: clean or not. "14 of 20 lines" is the number of clean lines.
+- A poem is **learned** when all its lines are clean. After a later mistake the line stops being clean and the poem goes back to "learning".
+- "6 days ago" is the time of the last accepted line.
 
-### 5. Добавление и правка своего текста
+### 5. Adding and editing your own text
 
-- Поля: текст (обязательно, хотя бы одна строка с буквами), название, автор. Без названия используется первая строка.
-- При правке прогресс сохраняется у строк, которые не изменились, остальные считаются невыученными. Незавершённая запись сбрасывается.
-- Выход с несохранённым текстом требует подтверждения.
+- Fields: text (required, at least one line with letters), title, author. Without a title, the first line is used.
+- Editing keeps the progress of lines that have not changed; the others count as not learned. An unfinished attempt is dropped.
+- Leaving with unsaved text requires a confirmation.
 
-## Данные
+## Data
 
-- **Библиотека** — готовая база только для чтения внутри приложения. Обновляется вместе с ним.
-- **Мои стихи** — отдельная база на телефоне. При добавлении из библиотеки текст копируется, поэтому обновление библиотеки не меняет и не удаляет стихи пользователя.
-- Изменения структуры личной базы делаются только миграциями; сброс базы при обновлении запрещён.
-- Стандартное резервное копирование Android включено для личной базы, база библиотеки из него исключена.
-- В меню главного экрана — «Сохранить в файл» и «Загрузить из файла»: стихи и прогресс одним файлом. Загрузка добавляет отсутствующие стихи и не трогает имеющиеся. Повреждённый файл не меняет ничего и даёт понятное сообщение.
-- Приложение не запрашивает доступ в интернет.
+- **The library** is a ready-made read-only database inside the app. It is updated together with the app.
+- **My poems** is a separate database on the phone. Adding from the library copies the text, so a library update neither changes nor deletes the user's poems.
+- The structure of the personal database is changed only through migrations; resetting it on update is forbidden.
+- Standard Android backup is on for the personal database; the library database is excluded from it.
+- The home screen menu has "Save to a file" and "Load from a file": poems and progress in one file. Loading adds the missing poems and leaves the existing ones alone. A damaged file changes nothing and gives a clear message.
+- The app does not request internet access.
 
-## Библиотека: источник и подготовка
+## The library: source and preparation
 
-Источник — [IlyaGusev/PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus), файл `datasets/corpus/all.xml`, версия `7a5f70e6a46b4717f7c903671f9a6a917aee6162`: 16 694 текста, 195 авторов, лицензия Apache 2.0 на сам корпус.
+The source is [IlyaGusev/PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus), file `datasets/corpus/all.xml`, revision `7a5f70e6a46b4717f7c903671f9a6a917aee6162`: 16,694 texts, 195 authors, with the corpus itself under Apache 2.0.
 
-База собирается отдельным повторяемым скриптом:
+The database is built by a separate repeatable script:
 
-1. Оставить только авторов из списка в приложении к этому документу. Предварительный список: 81 автор, 8 219 текстов. Умерли до 1950 года; исключены посмертно реабилитированные (например, Мандельштам, Гумилёв, Клюев, Хармс) и переводные авторы.
-2. Объединить «Апполон Григорьев» с «Аполлон Григорьев».
-3. Удалить дубли: около 365 текстов с тем же автором и началом.
-4. Удалить строки без букв («* * *», номера), номера сносок в квадратных скобках, управляющие символы. Тексты короче 4 строк (около 40) просмотреть вручную.
-5. У 464 текстов нет названия — использовать первую строку.
+1. Keep only the authors listed in the appendix. The preliminary list has 81 authors and 8,219 texts. They died before 1950; posthumously rehabilitated authors (such as Mandelstam, Gumilyov, Klyuev and Kharms) and translated authors are excluded.
+2. Merge «Апполон Григорьев» into «Аполлон Григорьев».
+3. Remove duplicates: about 365 texts with the same author and beginning.
+4. Remove lines without letters ("* * *", numbers), footnote numbers in square brackets, and control characters. Review texts shorter than 4 lines (about 40) by hand.
+5. 464 texts have no title: use the first line.
 
-Известные ограничения: деление на строфы в источнике потеряно; нет «Евгения Онегина» и отрывка «У лукоморья» — их можно добавить вручную; в текстах возможны ошибки.
+Known limitations: the source has lost the division into stanzas; "Eugene Onegin" and the "By the curved seashore" excerpt are missing and can be added by hand; the texts may contain mistakes.
 
-**Перед публикацией** список авторов проверяется отдельно: даты смерти, посмертно изданные тексты (срок по ним считается от издания, это касается, например, Цветаевой и Волошина) и правила стран, где приложение будет доступно. Спорных авторов из публичной версии убрать. Это не юридическое заключение. Для личной сборки достаточно предварительного списка.
+**Before publishing**, the list of authors is checked separately: dates of death, posthumously published texts (their term counts from publication, which concerns Tsvetaeva and Voloshin, for example) and the rules of the countries where the app will be available. Doubtful authors are removed from the public version. This is not legal advice. The preliminary list is enough for a personal build.
 
-## Подходы
+## Approaches
 
-| Подход | За | Против |
+| Approach | For | Against |
 |---|---|---|
-| **1. Kotlin + Jetpack Compose, библиотека внутри — выбран** | работает офлайн, нет сервера, стандартный путь для Android | только Android; библиотека обновляется вместе с приложением |
-| 2. Flutter, Android и iPhone | один код на две платформы | приложение тяжелее, выгоды без iPhone нет |
-| 3. Приложение с сервером | пополнение без обновлений, синхронизация | регистрация, расходы, хуже без сети |
+| **1. Kotlin + Jetpack Compose with the library inside (chosen)** | works offline, no server, the standard path for Android | Android only; the library is updated together with the app |
+| 2. Flutter, Android and iPhone | one codebase for two platforms | a heavier app, no benefit without iPhone |
+| 3. An app with a server | new poems without updates, sync | sign-up, costs, worse offline |
 
-Заказчик выбрал «только Android», то есть первый вариант.
+The owner chose "Android only", which is the first option.
 
-## Ограничения и порядок выпуска
+## Constraints and release order
 
-- Android 8.0 и новее; целевая версия — та, что Google Play требует на момент выпуска. **[моё решение]**
-- Светлая и тёмная тема по настройке телефона, крупный читаемый текст, поддержка системного размера шрифта. **[моё решение]**
-- Рабочее название — «Наизусть», идентификатор `app.naizust`. **[моё решение]** Название можно менять, идентификатор — нет: с другим идентификатором это будет новое приложение без старых данных. Заказчик подтверждает его вместе с этим описанием.
-- Сначала — файл APK, который заказчик ставит на свой телефон и пробует. Публикация в Google Play — отдельный этап после этого.
-- Версия из Google Play должна ставиться поверх пробной с сохранением стихов. Поэтому постоянный ключ подписи создаётся до первого APK, хранится у заказчика (не в репозитории), и им же подписываются все сборки, включая Play App Signing.
-- Для публикации понадобятся аккаунт разработчика, политика конфиденциальности и, вероятно, закрытый тест.
+- Android 8.0 and newer; the target version is the one Google Play requires at release time. **[my call]**
+- Light and dark theme following the phone setting, large readable text, support for the system font size. **[my call]**
+- The working name is «Наизусть» and the identifier is `app.naizust`. **[my call]** The name can change but the identifier cannot: with another identifier it would be a new app without the old data. The owner confirms it together with this design.
+- First comes an APK that the owner installs on their phone and tries. Publishing on Google Play is a separate stage after that.
+- The Google Play version must install over the trial one and keep the poems. So a permanent signing key is created before the first APK, is kept by the owner (not in the repository), and signs every build, including Play App Signing.
+- Publishing will need a developer account, a privacy policy and probably a closed test.
 
-## Проверка
+## Verification
 
-- Автотестами покрыть: сравнение строк, подсказку, деление на части, статус «выучено», правку текста с сохранением прогресса, сохранение и загрузку файла, подготовку библиотеки.
-- Сквозной сценарий: найти «Парус», добавить, записать с одной ошибкой, увидеть «11 из 12», записать чисто, увидеть «выучено», перезапустить — всё на месте.
-- На телефоне заказчика: режим «в самолёте», обновление поверх старой версии без потери стихов.
+- Cover with automated tests: line comparison, hints, splitting into parts, the "learned" status, editing a text while keeping progress, saving and loading a file, building the library.
+- End-to-end scenario: find «Парус», add it, write it with one mistake, see "11 of 12", write it cleanly, see "learned", restart, and everything is still there.
+- On the owner's phone: airplane mode, and an update over the old version without losing poems.
 
-## Оставлено исполнителю
+## Left to the builder
 
-Внутреннее устройство кода, библиотеки, формат файла сохранения, способ поиска, цвета и шрифты в рамках стандартного вида Android, автоматическая сборка.
+Internal code structure, libraries, the format of the saved file, the way search works, colours and fonts within the standard Android look, the automated build.
 
-## Приложение: предварительный список авторов (81)
+## Appendix: preliminary list of authors (81)
 
-Имена — как в корпусе. Составлен по памяти, даты смерти перед публикацией сверить.
+Names are spelled as in the corpus. The list was compiled from memory; check the dates of death before publishing.
 
 Иннокентий Анненский, Алексей Апухтин, Эдуард Багрицкий, Юргис Балтрушайтис, Константин Бальмонт, Евгений Баратынский, Константин Батюшков, Андрей Белый, Александр Бестужев, Александр Блок, Валерий Брюсов, Дмитрий Веневитинов, Максимилиан Волошин, Петр Вяземский, Черубина де Габриак, Зинаида Гиппиус, Федор Глинка, Максим Горький, Евгений Гребенка, Александр Грибоедов, Аполлон Григорьев, Елена Гуро, Денис Давыдов, Антон Дельвиг, Гаврила Державин, Сергей Дуров, Сергей Есенин, Алексей Жемчужников, Василий Жуковский, Вячеслав Иванов, Василий Капнист, Николай Карамзин, Иван Козлов, Алексей Кольцов, Иван Крылов, Михаил Кузмин, Вильгельм Кюхельбекер, Михаил Лермонтов, Михаил Ломоносов, Мирра Лохвицкая, Аполлон Майков, Владимир Маяковский, Лев Мей, Дмитрий Мережковский, Иван Мятлев, Семен Надсон, Николай Некрасов, Иван Никитин, Николай Огарев, Александр Одоевский, Каролина Павлова, София Парнок, Алексей Плещеев, Александр Полежаев, Яков Полонский, Борис Поплавский, Козьма Прутков, Александр Пушкин, К. Р., Александр Радищев, Владимир Раевский, Николай Рерих, Алексей Ржевский, Евдокия Ростопчина, Кондратий Рылеев, Игорь Северянин, Константин Случевский, Владимир Соловьев, Федор Сологуб, Александр Сумароков, Алексей Толстой, Василий Тредиаковский, Иван Тургенев, Федор Тютчев, Афанасий Фет, Константин Фофанов, Велимир Хлебников, Владислав Ходасевич, Марина Цветаева, Саша Черный, Николай Языков.

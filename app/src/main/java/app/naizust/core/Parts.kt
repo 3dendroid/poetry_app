@@ -4,7 +4,7 @@ const val LONG_POEM_LINES = 16
 private const val CHUNK = 8
 private const val MIN_TAIL = 4
 
-/** Части длинного стихотворения: номера строк в [writingLines]. У короткого частей нет. */
+/** Parts of a long poem as line numbers in [writingLines]. A short poem has none. */
 fun parts(text: String): List<IntRange> {
     val stanzas = stanzaSizes(text)
     val total = stanzas.sum()

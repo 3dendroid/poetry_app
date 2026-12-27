@@ -142,7 +142,7 @@ private fun Marks(marks: List<Mark>) {
     )
 }
 
-/** Ошибки видны не только по цвету: неверное слово зачёркнуто, на месте пропущенного черта. */
+/** Mistakes are not shown by colour alone: a wrong word is struck out, a missing one leaves a gap. */
 @Composable
 private fun markedText(marks: List<Mark>): AnnotatedString {
     val error = MaterialTheme.colorScheme.error
@@ -164,7 +164,7 @@ private fun markedText(marks: List<Mark>): AnnotatedString {
 @Composable
 private fun LineField(input: String, actions: WritingActions) {
     var field by remember { mutableStateOf(TextFieldValue(input, TextRange(input.length))) }
-    // Текст сменился не с клавиатуры (подсказка, новая строка) — курсор в конец
+    // The text was not changed by the keyboard (a hint, a new line): move the cursor to the end
     if (field.text != input) field = TextFieldValue(input, TextRange(input.length))
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }

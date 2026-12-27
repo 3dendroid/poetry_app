@@ -1,19 +1,19 @@
-# Наизусть
+# Naizust
 
-Android-приложение, чтобы учить стихи: найти стихотворение в библиотеке или добавить своё и записать его по памяти с проверкой каждой строки. Работает без интернета.
+An Android app for learning Russian poems by heart («наизусть» means "by heart"). Find a poem in the built-in library or add your own, then write it from memory with every line checked. Works offline. The app interface is in Russian.
 
-- [Описание приложения](docs/superpowers/specs/2026-12-27-poetry-app-design.md)
-- [Как поставить на телефон](docs/release.md)
+- [Design](docs/superpowers/specs/2026-12-27-poetry-app-design.md)
+- [How to install it on a phone](docs/release.md)
 
-## Разработка
+## Development
 
-Нужны JDK 21 и Android SDK.
+You need JDK 21 and the Android SDK.
 
 ```bash
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-Библиотека `app/src/main/assets/library.db` собирается из [PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus) (версия `7a5f70e6a46b4717f7c903671f9a6a917aee6162`):
+The library `app/src/main/assets/library.db` is built from [PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus) (revision `7a5f70e6a46b4717f7c903671f9a6a917aee6162`):
 
 ```bash
 python3 -m pytest tools/library && python3 tools/library/build_library.py <PoetryCorpus>/datasets/corpus/all.xml app/src/main/assets

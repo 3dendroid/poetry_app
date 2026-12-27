@@ -87,7 +87,7 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
     suspend fun startAttempt(id: Long, lines: IntRange) =
         dao.saveAttempt(AttemptRow(id, lines.first, lines.last, lines.first, currentDirty = false))
 
-    /** Ошибка или подсказка в текущей строке. */
+    /** A mistake or a hint in the current line. */
     suspend fun markDirty(id: Long, line: Int) = db.withTransaction {
         val attempt = dao.attempt(id)?.takeIf { it.current == line } ?: return@withTransaction
         dao.saveAttempt(attempt.copy(currentDirty = true))
@@ -109,7 +109,7 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
         },
     )
 
-    /** Добавляет стихи, которых ещё нет, и возвращает их число. Имеющиеся не меняются. */
+    /** Adds the poems that are not there yet and returns their number. Existing ones are left alone. */
     suspend fun importJson(json: String): Int {
         val poems = decodeBackup(json)
         return db.withTransaction {
@@ -144,7 +144,7 @@ private fun PoemWithLines.toPoem() = Poem(
 )
 
 private fun cleanText(text: String): String {
-    require(writingLines(text).isNotEmpty()) { "В тексте нет ни одного слова" }
+    require(writingLines(text).isNotEmpty()) { "The text has no words" }
     return text.withoutInvisible().lines().joinToString("\n") { it.trimEnd() }.trim('\n')
 }
 

@@ -46,7 +46,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class Edit(val id: Long? = null)
 @Serializable data object About
 
-/** Во время анимации перехода экран ещё не RESUMED: второе быстрое нажатие пропускается. */
+/** During a transition the screen is not RESUMED yet, so a quick second tap is ignored. */
 private val NavController.settled get() = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
 
 private fun NavController.back() { if (settled) popBackStack() }
@@ -85,7 +85,7 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
     val message by vm.message.collectAsStateWithLifecycle()
     val files = LocalContext.current.contentResolver
     val save = rememberLauncherForActivityResult(CreateDocument("application/json")) { uri ->
-        // «t» — стереть прежнее содержимое, если выбран существующий файл
+        // "t" truncates the old content when an existing file is picked
         if (uri != null) vm.save { files.openOutputStream(uri, "wt") }
     }
     val load = rememberLauncherForActivityResult(OpenDocument()) { uri ->

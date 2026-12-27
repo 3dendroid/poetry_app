@@ -55,7 +55,7 @@ class LibraryViewModel(private val library: LibraryRepository, private val saved
     }
 }
 
-/** Каждое слово запроса — начало одного из слов имени. */
+/** Every word of the query starts one of the words of the name. */
 private fun LibraryAuthor.matches(query: String): Boolean {
     val name = searchForm(name).split(' ')
     return searchForm(query).split(' ').all { part -> name.any { it.startsWith(part) } }

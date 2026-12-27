@@ -20,7 +20,7 @@ import kotlinx.coroutines.sync.withLock
 sealed interface WritingState {
     data object Loading : WritingState
 
-    /** Есть незавершённая запись: продолжить или начать заново. */
+    /** There is an unfinished attempt: resume it or start over. */
     data class Resume(val line: Int, val total: Int) : WritingState
     data class ChoosePart(val parts: List<PoemPart>, val total: Int) : WritingState
     data class Line(val done: List<DoneLine>, val number: Int, val total: Int, val marks: List<Mark>?) : WritingState
@@ -29,7 +29,7 @@ sealed interface WritingState {
 
 data class PoemPart(val lines: IntRange, val firstLine: String)
 
-/** [typos] — места прощённых опечаток в строке оригинала. */
+/** [typos] are the places of forgiven typos in the original line. */
 data class DoneLine(val text: String, val typos: List<IntRange>, val clean: Boolean)
 
 interface WritingActions {
@@ -50,7 +50,7 @@ class WritingViewModel(
     private val _state = MutableStateFlow<WritingState>(WritingState.Loading)
     val state: StateFlow<WritingState> = _state
 
-    /** Недописанная строка переживает поворот экрана и выгрузку приложения. */
+    /** The unfinished line survives rotation and process death. */
     val input: StateFlow<String> = saved.getStateFlow(INPUT, "")
     val title = MutableStateFlow("")
 
@@ -152,7 +152,7 @@ class WritingViewModel(
 
     private suspend fun poem() = poems.poem(id).first()
 
-    /** Действия выполняются по очереди: второе нажатие видит уже новое состояние. */
+    /** Actions run one after another: a second tap already sees the new state. */
     private fun act(block: suspend () -> Unit) {
         viewModelScope.launch { queue.withLock { block() } }
     }

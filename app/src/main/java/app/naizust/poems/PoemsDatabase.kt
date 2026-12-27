@@ -34,7 +34,7 @@ data class PoemRow(
 )
 data class LineRow(val poemId: Long, val number: Int, val text: String, val clean: Boolean)
 
-/** Незавершённая запись по памяти, не больше одной на стихотворение. */
+/** An unfinished writing attempt, at most one per poem. */
 @Entity(
     tableName = "attempts",
     foreignKeys = [ForeignKey(PoemRow::class, ["id"], ["poemId"], onDelete = ForeignKey.CASCADE)],
