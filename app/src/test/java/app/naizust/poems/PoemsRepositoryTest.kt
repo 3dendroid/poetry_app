@@ -1,0 +1,150 @@
+package app.naizust.poems
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.naizust.core.LineState
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+class TestClock(var now: Instant = Instant.parse("2026-12-01T09:00:00Z")) : Clock() {
+    override fun instant() = now
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+    override fun withZone(zone: ZoneId) = this
+    fun tick() { now = now.plusSeconds(3600) }
+}
+
+@RunWith(AndroidJUnit4::class)
+class PoemsRepositoryTest {
+    private val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), PoemsDatabase::class.java).build()
+    private val clock = TestClock()
+    private val repo = PoemsRepository(db, clock)
+
+    @After
+    fun close() = db.close()
+
+    private fun own(text: String, title: String = "Своё") = NewPoem(null, title, "Я", null, text)
+    private suspend fun PoemsRepository.get(id: Long) = poem(id).first()!!
+    private suspend fun flags(id: Long) = repo.get(id).lines.map { it.clean }
+    private suspend fun writeAll(id: Long) {
+        val lines = repo.get(id).lines.indices
+        repo.startAttempt(id, lines)
+        for (i in lines) repo.acceptLine(id, i)
+    }
+
+    @Test
+    fun `library poem is added once and own poems are all kept`() = runTest {
+        val lib = NewPoem("abc", "Парус", "Михаил Лермонтов", "1832", "Белеет парус")
+        val id = repo.add(lib)
+        assertEquals(id, repo.add(lib))
+        assertEquals(id, repo.idByLibraryId("abc").first())
+        assertNull(repo.idByLibraryId("нет").first())
+        repo.add(own("Раз"))
+        repo.add(own("Раз"))
+        assertEquals(3, repo.list().first().size)
+    }
+
+    @Test
+    fun `text becomes writing lines and blank title becomes first line`() = runTest {
+        val poem = repo.get(repo.add(own("\r\nВетер, ветер!\r\n***\r\nТы могуч", title = " ")))
+        assertEquals("Ветер, ветер…", poem.title)
+        assertEquals("Ветер, ветер!\n***\nТы могуч", poem.text)
+        assertEquals(listOf(LineState("Ветер, ветер!", false), LineState("Ты могуч", false)), poem.lines)
+    }
+
+    @Test
+    fun `text without words is refused`() {
+        assertThrows(IllegalArgumentException::class.java) { runTest { repo.add(own("***\n")) } }
+    }
+
+    @Test
+    fun `never written come first then longest untouched`() = runTest {
+        val a = repo.add(own("Раз")); clock.tick()
+        val b = repo.add(own("Два")); clock.tick()
+        val c = repo.add(own("Три")); clock.tick()
+        val d = repo.add(own("Четыре"))
+        writeAll(b); clock.tick()
+        writeAll(a)
+        assertEquals(listOf(c, d, b, a), repo.list().first().map { it.id })
+    }
+
+    @Test
+    fun `accepting lines moves the attempt and finishes it`() = runTest {
+        val id = repo.add(own("Раз\nДва"))
+        repo.startAttempt(id, 0..1)
+        repo.acceptLine(id, 0)
+        assertEquals(Attempt(0..1, 1, false), repo.get(id).attempt)
+        clock.tick()
+        repo.acceptLine(id, 1)
+        assertNull(repo.get(id).attempt)
+        val summary = repo.list().first().single()
+        assertEquals(PoemSummary(id, "Своё", "Я", 2, 2, clock.now), summary)
+        assertTrue(summary.learned)
+    }
+
+    @Test
+    fun `mistake takes the mark away and accepted line stays not clean`() = runTest {
+        val id = repo.add(own("Раз\nДва"))
+        writeAll(id)
+        repo.startAttempt(id, 0..1)
+        repo.markDirty(id, 0)
+        assertEquals(listOf(false, true), flags(id))
+        assertFalse(repo.list().first().single().learned)
+        repo.acceptLine(id, 0)
+        assertEquals(listOf(false, true), flags(id))
+        assertEquals(Attempt(0..1, 1, false), repo.get(id).attempt)
+    }
+
+    @Test
+    fun `line other than current is ignored`() = runTest {
+        val id = repo.add(own("Раз\nДва\nТри"))
+        repo.startAttempt(id, 1..2)
+        repo.acceptLine(id, 1)
+        repo.acceptLine(id, 1)
+        repo.markDirty(id, 1)
+        assertEquals(listOf(false, true, false), flags(id))
+        assertEquals(Attempt(1..2, 2, false), repo.get(id).attempt)
+    }
+
+    @Test
+    fun `edit keeps progress of unchanged lines and drops the attempt`() = runTest {
+        val id = repo.add(own("Раз\nДва"))
+        writeAll(id)
+        repo.startAttempt(id, 0..1)
+        repo.edit(id, "Новое", "Он", "Раз\nПолтора\nДва")
+        val poem = repo.get(id)
+        assertEquals("Новое" to "Он", poem.title to poem.author)
+        assertEquals(listOf(true, false, true), poem.lines.map { it.clean })
+        assertNull(poem.attempt)
+    }
+
+    @Test
+    fun `delete removes lines and attempt`() = runTest {
+        val id = repo.add(own("Раз"))
+        repo.startAttempt(id, 0..0)
+        repo.delete(id)
+        assertNull(repo.poem(id).first())
+        val left = withContext(Dispatchers.IO) {
+            db.query("SELECT (SELECT COUNT(*) FROM lines) + (SELECT COUNT(*) FROM attempts)", null).use {
+                it.moveToFirst()
+                it.getInt(0)
+            }
+        }
+        assertEquals(0, left)
+    }
+}

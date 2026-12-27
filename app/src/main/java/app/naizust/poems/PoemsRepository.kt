@@ -1,0 +1,130 @@
+package app.naizust.poems
+
+import androidx.room.withTransaction
+import app.naizust.core.LineState
+import app.naizust.core.carryProgress
+import app.naizust.core.writingLines
+import java.time.Clock
+import java.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+data class NewPoem(
+    val libraryId: String?,
+    val title: String,
+    val author: String,
+    val year: String?,
+    val text: String,
+)
+
+data class PoemSummary(
+    val id: Long,
+    val title: String,
+    val author: String,
+    val clean: Int,
+    val total: Int,
+    val lastAcceptedAt: Instant?,
+) {
+    val learned: Boolean get() = clean == total
+}
+
+data class Attempt(val lines: IntRange, val current: Int, val currentDirty: Boolean)
+
+data class Poem(
+    val id: Long,
+    val libraryId: String?,
+    val title: String,
+    val author: String,
+    val year: String?,
+    val text: String,
+    val lines: List<LineState>,
+    val attempt: Attempt?,
+)
+
+class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
+    private val dao = db.poems()
+
+    fun list(): Flow<List<PoemSummary>> = dao.summaries().map { rows ->
+        rows.map {
+            PoemSummary(it.id, it.title, it.author, it.clean, it.total, it.lastAcceptedAt?.let(Instant::ofEpochMilli))
+        }
+    }
+
+    fun poem(id: Long): Flow<Poem?> = dao.observe(id).map { it?.toPoem() }
+
+    fun idByLibraryId(libraryId: String): Flow<Long?> = dao.observeIdByLibraryId(libraryId)
+
+    suspend fun add(poem: NewPoem): Long = db.withTransaction {
+        poem.libraryId?.let { dao.idByLibraryId(it) } ?: run {
+            val text = cleanText(poem.text)
+            insert(
+                PoemRow(
+                    libraryId = poem.libraryId,
+                    title = titleOrFirstLine(poem.title, text),
+                    author = poem.author.trim(),
+                    year = poem.year,
+                    text = text,
+                    addedAt = clock.millis(),
+                    lastAcceptedAt = null,
+                ),
+                writingLines(text).map { LineState(it, clean = false) },
+            )
+        }
+    }
+
+    suspend fun edit(id: Long, title: String, author: String, text: String) = db.withTransaction {
+        val old = dao.get(id) ?: return@withTransaction
+        val newText = cleanText(text)
+        dao.update(id, titleOrFirstLine(title, newText), author.trim(), newText)
+        dao.deleteAttempt(id)
+        dao.deleteLines(id)
+        dao.insertLines(carryProgress(old.toPoem().lines, newText).toRows(id))
+    }
+
+    suspend fun delete(id: Long) = dao.delete(id)
+
+    suspend fun startAttempt(id: Long, lines: IntRange) =
+        dao.saveAttempt(AttemptRow(id, lines.first, lines.last, lines.first, currentDirty = false))
+
+    /** Ошибка или подсказка в текущей строке. */
+    suspend fun markDirty(id: Long, line: Int) = db.withTransaction {
+        val attempt = dao.attempt(id)?.takeIf { it.current == line } ?: return@withTransaction
+        dao.saveAttempt(attempt.copy(currentDirty = true))
+        dao.setClean(id, line, false)
+    }
+
+    suspend fun acceptLine(id: Long, line: Int) = db.withTransaction {
+        val attempt = dao.attempt(id)?.takeIf { it.current == line } ?: return@withTransaction
+        dao.setClean(id, line, !attempt.currentDirty)
+        dao.touch(id, clock.millis())
+        if (line == attempt.lastLine) dao.deleteAttempt(id)
+        else dao.saveAttempt(attempt.copy(current = line + 1, currentDirty = false))
+    }
+
+    private suspend fun insert(poem: PoemRow, lines: List<LineState>): Long {
+        val id = dao.insert(poem)
+        dao.insertLines(lines.toRows(id))
+        return id
+    }
+}
+
+private fun List<LineState>.toRows(poemId: Long) = mapIndexed { i, line -> LineRow(poemId, i, line.text, line.clean) }
+
+private fun PoemWithLines.toPoem() = Poem(
+    id = poem.id,
+    libraryId = poem.libraryId,
+    title = poem.title,
+    author = poem.author,
+    year = poem.year,
+    text = poem.text,
+    lines = lines.sortedBy { it.number }.map { LineState(it.text, it.clean) },
+    attempt = attempt?.let { Attempt(it.firstLine..it.lastLine, it.current, it.currentDirty) },
+)
+
+private fun cleanText(text: String): String {
+    require(writingLines(text).isNotEmpty()) { "В тексте нет ни одного слова" }
+    return text.lines().joinToString("\n") { it.trimEnd() }.trim('\n')
+}
+
+private fun titleOrFirstLine(title: String, text: String): String =
+    title.trim().ifEmpty { writingLines(text).first().trimEnd { !it.isLetterOrDigit() } + "…" }

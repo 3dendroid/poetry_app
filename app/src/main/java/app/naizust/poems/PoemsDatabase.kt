@@ -1,0 +1,129 @@
+package app.naizust.poems
+
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Relation
+import androidx.room.RoomDatabase
+import androidx.room.Transaction
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName = "poems", indices = [Index("libraryId", unique = true)])
+data class PoemRow(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val libraryId: String?,
+    val title: String,
+    val author: String,
+    val year: String?,
+    val text: String,
+    val addedAt: Long,
+    val lastAcceptedAt: Long?,
+)
+
+@Entity(
+    tableName = "lines",
+    primaryKeys = ["poemId", "number"],
+    foreignKeys = [ForeignKey(PoemRow::class, ["id"], ["poemId"], onDelete = ForeignKey.CASCADE)],
+)
+data class LineRow(val poemId: Long, val number: Int, val text: String, val clean: Boolean)
+
+/** Незавершённая запись по памяти, не больше одной на стихотворение. */
+@Entity(
+    tableName = "attempts",
+    foreignKeys = [ForeignKey(PoemRow::class, ["id"], ["poemId"], onDelete = ForeignKey.CASCADE)],
+)
+data class AttemptRow(
+    @PrimaryKey val poemId: Long,
+    val firstLine: Int,
+    val lastLine: Int,
+    val current: Int,
+    val currentDirty: Boolean,
+)
+
+data class PoemWithLines(
+    @Embedded val poem: PoemRow,
+    @Relation(parentColumn = "id", entityColumn = "poemId") val lines: List<LineRow>,
+    @Relation(parentColumn = "id", entityColumn = "poemId") val attempt: AttemptRow?,
+)
+
+data class SummaryRow(
+    val id: Long,
+    val title: String,
+    val author: String,
+    val clean: Int,
+    val total: Int,
+    val lastAcceptedAt: Long?,
+)
+
+@Dao
+interface PoemsDao {
+    @Query(
+        """
+        SELECT p.id, p.title, p.author, p.lastAcceptedAt, SUM(l.clean) AS clean, COUNT(*) AS total
+        FROM poems p JOIN lines l ON l.poemId = p.id
+        GROUP BY p.id
+        ORDER BY p.lastAcceptedAt IS NOT NULL, p.lastAcceptedAt, p.addedAt, p.id
+        """,
+    )
+    fun summaries(): Flow<List<SummaryRow>>
+
+    @Transaction
+    @Query("SELECT * FROM poems WHERE id = :id")
+    fun observe(id: Long): Flow<PoemWithLines?>
+
+    @Transaction
+    @Query("SELECT * FROM poems WHERE id = :id")
+    suspend fun get(id: Long): PoemWithLines?
+
+    @Transaction
+    @Query("SELECT * FROM poems ORDER BY id")
+    suspend fun all(): List<PoemWithLines>
+
+    @Query("SELECT id FROM poems WHERE libraryId = :libraryId")
+    fun observeIdByLibraryId(libraryId: String): Flow<Long?>
+
+    @Query("SELECT id FROM poems WHERE libraryId = :libraryId")
+    suspend fun idByLibraryId(libraryId: String): Long?
+
+    @Insert
+    suspend fun insert(poem: PoemRow): Long
+
+    @Insert
+    suspend fun insertLines(lines: List<LineRow>)
+
+    @Query("UPDATE poems SET title = :title, author = :author, text = :text WHERE id = :id")
+    suspend fun update(id: Long, title: String, author: String, text: String)
+
+    @Query("UPDATE poems SET lastAcceptedAt = :at WHERE id = :id")
+    suspend fun touch(id: Long, at: Long)
+
+    @Query("UPDATE lines SET clean = :clean WHERE poemId = :id AND number = :number")
+    suspend fun setClean(id: Long, number: Int, clean: Boolean)
+
+    @Query("DELETE FROM lines WHERE poemId = :id")
+    suspend fun deleteLines(id: Long)
+
+    @Query("DELETE FROM poems WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM attempts WHERE poemId = :id")
+    suspend fun attempt(id: Long): AttemptRow?
+
+    @Upsert
+    suspend fun saveAttempt(attempt: AttemptRow)
+
+    @Query("DELETE FROM attempts WHERE poemId = :id")
+    suspend fun deleteAttempt(id: Long)
+}
+
+@Database(entities = [PoemRow::class, LineRow::class, AttemptRow::class], version = 1)
+abstract class PoemsDatabase : RoomDatabase() {
+    abstract fun poems(): PoemsDao
+}
