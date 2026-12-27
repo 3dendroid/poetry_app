@@ -59,5 +59,8 @@ if __name__ == "__main__":
     portraits = read_list()
     for author, file, _, _, crop in portraits:
         cut(original(originals, file), crop).save(out / file_name(author), quality=80, method=6)
-    credits = [f"{author}: {file}. {artist or 'автор неизвестен'}. {licence}" for author, file, licence, artist, _ in portraits]
+    credits = ["Портреты обрезаны и сделаны чёрно-белыми. Исходники на Wikimedia Commons (commons.wikimedia.org):"]
+    for author, file, licence, artist, _ in portraits:
+        link = " (creativecommons.org/licenses/by-sa/3.0)" if licence == "CC BY-SA 3.0" else ""
+        credits.append(f"{author}: {file}. {artist or 'автор неизвестен'}. {licence}{link}")
     (out / "credits.txt").write_text("\n".join(credits) + "\n", "utf-8")

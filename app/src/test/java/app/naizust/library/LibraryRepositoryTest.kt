@@ -55,6 +55,14 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun `every author but Bagritsky has a portrait`() = runTest {
+        val files = context.assets.list("portraits")!!.toSet()
+        val without = library.authors().map { it.name }.filter { "%08x.webp".format(it.hashCode()) !in files }
+        assertEquals(listOf("Эдуард Багрицкий"), without)
+        assertEquals("a file for each of the others, and credits.txt", library.authors().size, files.size)
+    }
+
+    @Test
     fun `results are limited`() = runTest { assertEquals(100, library.search("и").size) }
 
     @Test
