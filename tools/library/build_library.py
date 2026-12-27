@@ -1,0 +1,123 @@
+"""Собирает базу стихов приложения из корпуса IlyaGusev/PoetryCorpus.
+
+python3 tools/library/build_library.py <all.xml> app/src/main/assets
+"""
+import hashlib
+import re
+import sqlite3
+import sys
+import unicodedata
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+HERE = Path(__file__).parent
+AUTHORS = (HERE / "authors.txt").read_text("utf-8").split("\n")[:-1]
+ALIASES = {"Апполон Григорьев": "Аполлон Григорьев"}
+AUTHOR_SORT = {"К. Р.": "к р", "Черубина де Габриак": "габриак де черубина"}
+
+LETTER = re.compile(r"[А-Яа-яЁёA-Za-z]")
+NOTE = re.compile(r"Примечани[ея]:")
+STAR_NOTE = re.compile(r"\*+\s*[\"«(]*\w")
+PROSE_LINE = 120
+CP1252 = str.maketrans({"\x84": "„", "\x94": "”", "\x97": "—"})
+# Слова должны выделяться так же, как в app.naizust.core.words
+WORD = re.compile(r"[^\W_](?:[^\W_]|[\u0300-\u036f])*(?:['’ʼ`](?:[^\W_]|[\u0300-\u036f])+)*")
+
+SCHEMA = """
+CREATE TABLE poems(id TEXT PRIMARY KEY, author TEXT NOT NULL, author_sort TEXT NOT NULL,
+                   title TEXT NOT NULL, year TEXT, body TEXT NOT NULL);
+CREATE VIRTUAL TABLE poems_fts USING fts4(content="", author, title, body);
+"""
+
+
+def search_form(text):
+    return " ".join(normalize(w) for w in WORD.findall(text))
+
+
+def normalize(word):
+    bare = unicodedata.normalize("NFD", re.sub("['’ʼ`]", "", word))
+    bare = bare.replace("\u0300", "").replace("\u0301", "")
+    return unicodedata.normalize("NFC", bare).lower().replace("ё", "е")
+
+
+def author_sort(name):
+    return AUTHOR_SORT.get(name) or search_form(" ".join([name.split()[-1], *name.split()[:-1]]))
+
+
+def clean_text(raw):
+    text = re.sub(r"\[\d+\]", "", raw.translate(CP1252))
+    text = "".join(c for c in text if c == "\n" or unicodedata.category(c) != "Cc")
+    lines = [line.strip() for line in text.split("\n") if LETTER.search(line)]
+    lines = [re.sub(r"(?<=\w)\*(?!\*)", "", line) for line in cut_notes(lines)]
+    return "\n".join(part for line in lines for part in split_prose(line))
+
+
+def cut_notes(lines):
+    """Отрезает примечания редакторов, приклеенные к концу стихотворения."""
+    for i, line in enumerate(lines[1:], 1):
+        if NOTE.match(line) or (len(lines) - i <= 10 and STAR_NOTE.match(line)):
+            return lines[:i]
+    return lines
+
+
+def split_prose(line):
+    """Строку прозы невозможно писать целиком — делим её на предложения."""
+    return re.split(r"(?<=[.!?…])\s+(?=[А-ЯЁ])", line) if len(line) > PROSE_LINE else [line]
+
+
+def title_of(name, body):
+    if LETTER.search(name):
+        return name
+    return re.sub(r"[\W_]+$", "", body.split("\n")[0]) + "…"
+
+
+def year_of(start, end):
+    return "–".join(dict.fromkeys(y for y in (start, end) if y)) or None
+
+
+def poem_key(author, body):
+    return author + "|" + re.sub(r"[^а-яa-z]", "", search_form(body))[:80]
+
+
+def read_poems(xml, exclude):
+    poems = {}
+    for node in ET.parse(xml).getroot().iter("item"):
+        field = lambda tag: (node.findtext(tag) or "").strip()
+        author = ALIASES.get(field("author"), field("author"))
+        body = clean_text(field("text"))
+        if author not in AUTHORS or not body:
+            continue
+        key = poem_key(author, body)
+        poem_id = hashlib.sha256(key.encode()).hexdigest()[:16]
+        poem = (poem_id, author, author_sort(author), title_of(field("name"), body),
+                year_of(field("date_from"), field("date_to")), body)
+        if poem_id not in exclude and (poem_id not in poems or len(body) > len(poems[poem_id][5])):
+            poems[poem_id] = poem
+    return sorted(poems.values(), key=lambda p: (p[2], search_form(p[3]), p[0]))
+
+
+def build(xml, out, exclude):
+    poems = read_poems(xml, exclude)
+    path = Path(out) / "library.db"
+    path.unlink(missing_ok=True)
+    con = sqlite3.connect(path)
+    con.executescript(SCHEMA)
+    for rowid, poem in enumerate(poems, 1):
+        con.execute("INSERT INTO poems(rowid, id, author, author_sort, title, year, body) VALUES(?,?,?,?,?,?,?)", (rowid, *poem))
+        con.execute("INSERT INTO poems_fts(docid, author, title, body) VALUES(?,?,?,?)",
+                    (rowid, *(search_form(poem[i]) for i in (1, 3, 5))))
+    con.execute("INSERT INTO poems_fts(poems_fts) VALUES('optimize')")
+    con.commit()
+    con.execute("VACUUM")
+    con.close()
+    (Path(out) / "library.version").write_text(hashlib.sha256(path.read_bytes()).hexdigest())
+    return poems
+
+
+if __name__ == "__main__":
+    excluded = {line.split()[0] for line in (HERE / "exclude.txt").read_text("utf-8").splitlines() if line.strip()}
+    result = build(sys.argv[1], sys.argv[2], excluded)
+    for p in result:
+        if p[5].count("\n") < 3:
+            print(p[0], p[1], "|", p[3], "|", p[5].replace("\n", " / "))
+    print("Всего:", len(result), "авторов:", len({p[1] for p in result}))

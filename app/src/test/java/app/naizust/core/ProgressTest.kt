@@ -23,6 +23,13 @@ class ProgressTest {
     }
 
     @Test
+    fun `one edited line in a very long text`() {
+        val old = List(20_000) { LineState("строка $it", true) }
+        val text = old.map { it.text }.toMutableList().also { it[9_999] = "другая" }.joinToString("\n")
+        assertEquals(listOf(9_999), flags(old, text).withIndex().filter { !it.value }.map { it.index })
+    }
+
+    @Test
     fun `line counter agrees with the number`() {
         assertEquals("14 из 20 строк", linesOf(14, 20))
         assertEquals("1 из 21 строки", linesOf(1, 21))

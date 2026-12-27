@@ -7,17 +7,34 @@ fun carryProgress(old: List<LineState>, newText: String): List<LineState> {
     val new = writingLines(newText)
     val oldForms = old.map { searchForm(it.text) }
     val newForms = new.map(::searchForm)
-    val common = Array(old.size + 1) { IntArray(new.size + 1) }
-    for (i in old.indices.reversed()) for (j in new.indices.reversed()) {
-        common[i][j] =
-            if (oldForms[i] == newForms[j]) common[i + 1][j + 1] + 1 else maxOf(common[i + 1][j], common[i][j + 1])
+    // Обычно правят несколько строк: одинаковые начало и конец сопоставляются без таблицы
+    val head = oldForms.zip(newForms).takeWhile { (a, b) -> a == b }.size
+    val tail = oldForms.drop(head).asReversed().zip(newForms.drop(head).asReversed()).takeWhile { (a, b) -> a == b }.size
+    val source = arrayOfNulls<Int>(new.size)
+    for (j in 0 until head) source[j] = j
+    for (k in 1..tail) source[new.size - k] = old.size - k
+    commonLines(oldForms.subList(head, old.size - tail), newForms.subList(head, new.size - tail))
+        .forEach { (i, j) -> source[head + j] = head + i }
+    return new.mapIndexed { j, text -> LineState(text, source[j]?.let { old[it].clean } ?: false) }
+}
+
+/** Наибольшая общая подпоследовательность: пары «номер в a — номер в b». */
+private fun commonLines(a: List<String>, b: List<String>): List<Pair<Int, Int>> {
+    val length = Array(a.size + 1) { IntArray(b.size + 1) }
+    for (i in a.indices.reversed()) for (j in b.indices.reversed()) {
+        length[i][j] = if (a[i] == b[j]) length[i + 1][j + 1] + 1 else maxOf(length[i + 1][j], length[i][j + 1])
     }
+    val pairs = mutableListOf<Pair<Int, Int>>()
     var i = 0
-    return new.mapIndexed { j, text ->
-        while (i < old.size && oldForms[i] != newForms[j] && common[i + 1][j] >= common[i][j + 1]) i++
-        val kept = i < old.size && oldForms[i] == newForms[j]
-        LineState(text, kept && old[i].clean).also { if (kept) i++ }
+    var j = 0
+    while (i < a.size && j < b.size) {
+        when {
+            a[i] == b[j] -> pairs += i++ to j++
+            length[i + 1][j] >= length[i][j + 1] -> i++
+            else -> j++
+        }
     }
+    return pairs
 }
 
 fun linesOf(clean: Int, total: Int): String =
