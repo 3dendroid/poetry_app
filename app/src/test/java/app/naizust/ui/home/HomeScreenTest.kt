@@ -1,0 +1,67 @@
+package app.naizust.ui.home
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.naizust.poems.PoemSummary
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class HomeScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val now = Instant.parse("2026-12-27T09:00:00Z")
+    private val events = mutableListOf<String>()
+
+    private fun show(vararg poems: PoemSummary) = compose.setContent {
+        HomeScreen(
+            poems = poems.toList(),
+            now = now,
+            zone = ZoneOffset.UTC,
+            onOpen = { events += "open $it" },
+            onAddFromLibrary = { events += "library" },
+            onAddOwn = { events += "own" },
+        )
+    }
+
+    private fun poem(id: Long, title: String, clean: Int, total: Int, days: Long?) =
+        PoemSummary(id, title, "Александр Пушкин", clean, total, days?.let { now.minus(it, ChronoUnit.DAYS) })
+
+    @Test
+    fun `shows progress and time since the last line`() {
+        show(poem(1, "Зимнее утро", 14, 20, 6), poem(2, "Парус", 12, 12, 21), poem(3, "Пророк", 0, 12, null))
+        compose.onNodeWithText("учу · 14 из 20 строк · 6 дней назад").assertIsDisplayed()
+        compose.onNodeWithText("выучено · 3 недели назад").assertIsDisplayed()
+        compose.onNodeWithText("учу · 0 из 12 строк").assertIsDisplayed()
+        compose.onNodeWithText("Парус").performClick()
+        assertEquals(listOf("open 2"), events)
+    }
+
+    @Test
+    fun `empty list explains itself and offers both ways to add`() {
+        show()
+        compose.onNodeWithText("Здесь появятся стихи, которые вы учите").assertIsDisplayed()
+        compose.onNodeWithText("Из библиотеки").performClick()
+        compose.onNodeWithText("Свой текст").performClick()
+        assertEquals(listOf("library", "own"), events)
+    }
+
+    @Test
+    fun `add button offers both ways`() {
+        show(poem(1, "Парус", 0, 12, null))
+        compose.onNodeWithText("Добавить").performClick()
+        compose.onNodeWithText("Из библиотеки").performClick()
+        compose.onNodeWithText("Добавить").performClick()
+        compose.onNodeWithText("Свой текст").performClick()
+        assertEquals(listOf("library", "own"), events)
+    }
+}

@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">Наизусть</string>
+    <string name="back">Назад</string>
+    <string name="cancel">Отмена</string>
+
+    <string name="home_title">Мои стихи</string>
+    <string name="home_empty">Здесь появятся стихи, которые вы учите</string>
+    <string name="add">Добавить</string>
+    <string name="add_from_library">Из библиотеки</string>
+    <string name="add_own">Свой текст</string>
+    <string name="learning">учу · %1$s</string>
+    <string name="learned">выучено</string>
+
+    <string name="library_title">Библиотека</string>
+    <string name="library_search">Автор, название или строчка</string>
+    <string name="library_clear">Очистить</string>
+    <string name="library_nothing">Ничего не нашлось. Можно добавить свой текст</string>
+    <string name="library_limited">Показаны первые %1$d. Уточните запрос</string>
+    <string name="library_failed">Не удалось открыть библиотеку. Возможно, на телефоне мало места</string>
+    <string name="retry">Повторить</string>
+
+    <string name="learn">Учить</string>
+    <string name="write">Записать по памяти</string>
+    <string name="edit">Изменить</string>
+    <string name="delete">Удалить</string>
+    <string name="delete_question">Удалить стихотворение и прогресс?</string>
+    <string name="delete_confirm">Да, удалить</string>
 </resources>

@@ -24,9 +24,9 @@ class ProgressTest {
 
     @Test
     fun `one edited line in a very long text`() {
-        val old = List(20_000) { LineState("строка $it", true) }
-        val text = old.map { it.text }.toMutableList().also { it[9_999] = "другая" }.joinToString("\n")
-        assertEquals(listOf(9_999), flags(old, text).withIndex().filter { !it.value }.map { it.index })
+        val old = List(40_000) { LineState("строка $it", true) }
+        val text = old.map { it.text }.toMutableList().also { it[19_999] = "другая" }.joinToString("\n")
+        assertEquals(listOf(19_999), flags(old, text).withIndex().filter { !it.value }.map { it.index })
     }
 
     @Test
