@@ -106,3 +106,18 @@ def test_long_prose_is_split_into_sentences():
     a, c = "Во дни сомнений, " * 6 + "ты один мне опора!", "Но нельзя верить этому."
     assert b.clean_text(f"{a} {c}") == f"{a}\n{c}"
     assert b.clean_text("Раз. Два. Три.") == "Раз. Два. Три."
+
+
+@pytest.mark.parametrize("raw,clean", [
+    ("Не xоди так чaсто", "Не ходи так часто"),
+    ("aвгуcma", "августа"),
+    ("слушал Aquarium'е и Star'ы, comme il faut", "слушал Aquarium'е и Star'ы, comme il faut"),
+    ("Взви[ва]лось к[а]к М<асальский>, [И ношу]", "Взвивалось как Масальский, [И ношу]"),
+])
+def test_words_can_be_typed_on_a_russian_keyboard(raw, clean):
+    assert b.clean_text(raw) == clean
+
+
+def test_section_numbers_and_dates_are_dropped():
+    raw = "I\nРаз\nXIV.\nМежду 21 и 26 августа 1894\nДва\n29 сентября 1830, Москва.\nПамяти 25 августа 1921"
+    assert b.clean_text(raw) == "Раз\nДва\nПамяти 25 августа 1921"

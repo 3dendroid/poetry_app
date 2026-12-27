@@ -68,6 +68,13 @@ class PoemsRepositoryTest {
     }
 
     @Test
+    fun `invisible characters of web pages are dropped`() = runTest {
+        val poem = repo.get(repo.add(own("Бе\u00ADле\u00ADет\u200B парус")))
+        assertEquals("Белеет парус", poem.text)
+        assertEquals("Белеет парус", poem.lines.single().text)
+    }
+
+    @Test
     fun `text without words is refused`() {
         assertThrows(IllegalArgumentException::class.java) { runTest { repo.add(own("***\n")) } }
     }

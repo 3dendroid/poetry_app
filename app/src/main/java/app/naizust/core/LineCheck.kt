@@ -70,6 +70,6 @@ private fun isOneEditApart(a: String, b: String): Boolean {
 /** Дописывает следующее слово после верного начала; всё, что было дальше, стирается. */
 fun hint(expected: String, typed: String): String {
     val want = words(expected)
-    val correct = want.zip(words(typed)).takeWhile { (w, t) -> w.normalized == t.normalized }.size
+    val correct = want.zip(words(typed)).takeWhile { (w, t) -> matches(w.normalized, t.normalized) }.size
     return if (correct == want.size) expected else expected.substring(0, want[correct].range.last + 1)
 }

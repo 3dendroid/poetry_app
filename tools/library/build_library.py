@@ -19,6 +19,15 @@ LETTER = re.compile(r"[А-Яа-яЁёA-Za-z]")
 NOTE = re.compile(r"Примечани[ея]:")
 STAR_NOTE = re.compile(r"\*+\s*[\"«(]*\w")
 PROSE_LINE = 120
+SECTION = re.compile(r"[IVXLCDMХСМ]+[.)]?")
+MONTHS = "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря"
+DATE = re.compile(rf"(?:(?:\d+|{MONTHS}|между|и|начало|года|г)\b[\W_]*)*\b1[5-9]\d\d\b[^\w]*(?:года|г)?\W*(?:[А-ЯЁ]\w+\W*)?", re.I)
+
+# Латинские буквы, неотличимые от русских: набраны вместо них по ошибке
+LOOKALIKE = str.maketrans("aceopxykiABCEHKMOPTXY", "асеорхукиАВСЕНКМОРТХУ")
+CYRILLIC_WORD = re.compile(r"[А-Яа-яЁё]+")
+ONLY_LOOKALIKE = re.compile(r"[aceopxykABCEHKMOPTXY]+")
+MISPRINTS = {"npoxoдишь": "проходишь", "aвгуcma": "августа", "сиtи": "сити", "laquoГовори": "«Говори", "3ыбиным": "Зыбиным"}
 CP1252 = str.maketrans({"\x84": "„", "\x94": "”", "\x97": "—"})
 # Слова должны выделяться так же, как в app.naizust.core.words
 WORD = re.compile(r"[^\W_](?:[^\W_]|[\u0300-\u036f])*(?:['’ʼ`](?:[^\W_]|[\u0300-\u036f])+)*")
@@ -47,9 +56,25 @@ def author_sort(name):
 def clean_text(raw):
     text = re.sub(r"\[\d+\]", "", raw.translate(CP1252))
     text = "".join(c for c in text if c == "\n" or unicodedata.category(c) != "Cc")
-    lines = [line.strip() for line in text.split("\n") if LETTER.search(line)]
+    lines = [fix_letters(line.strip()) for line in text.split("\n") if LETTER.search(line)]
+    lines = [line for line in lines if not SECTION.fullmatch(line) and not DATE.fullmatch(line)]
     lines = [re.sub(r"(?<=\w)\*(?!\*)", "", line) for line in cut_notes(lines)]
     return "\n".join(part for line in lines for part in split_prose(line))
+
+
+def fix_letters(line):
+    """Слова, которые нельзя набрать на русской клавиатуре: латинские буквы среди русских, скобки внутри слова."""
+    line = re.sub(r"(?<=\w)[\[<](\w+)[\]>]", r"\1", line)
+    line = re.sub(r"\w+", lambda m: MISPRINTS.get(m[0], m[0]), line)
+    foreign = [w for w in re.findall(r"[^\W\d_]+", line) if w.isascii()]
+    by_mistake = CYRILLIC_WORD.search(line) and all(ONLY_LOOKALIKE.fullmatch(w) for w in foreign)
+
+    def fix(match):
+        fixed = match[0].translate(LOOKALIKE)
+        mixed = CYRILLIC_WORD.search(match[0])
+        return fixed if CYRILLIC_WORD.fullmatch(fixed) and (mixed or by_mistake) else match[0]
+
+    return re.sub(r"[^\W\d_]+", fix, line)
 
 
 def cut_notes(lines):
@@ -89,7 +114,7 @@ def read_poems(xml, exclude):
             continue
         key = poem_key(author, body)
         poem_id = hashlib.sha256(key.encode()).hexdigest()[:16]
-        poem = (poem_id, author, author_sort(author), title_of(field("name"), body),
+        poem = (poem_id, author, author_sort(author), title_of(fix_letters(field("name")), body),
                 year_of(field("date_from"), field("date_to")), body)
         if poem_id not in exclude and (poem_id not in poems or len(body) > len(poems[poem_id][5])):
             poems[poem_id] = poem
@@ -120,4 +145,7 @@ if __name__ == "__main__":
     for p in result:
         if p[5].count("\n") < 3:
             print(p[0], p[1], "|", p[3], "|", p[5].replace("\n", " / "))
+        for word in re.findall(r"[^\W\d_]+", p[3] + "\n" + p[5]):
+            if re.search("[A-Za-z]", word) and CYRILLIC_WORD.search(word):
+                print("смешанные буквы:", p[1], "|", p[3], "|", word)
     print("Всего:", len(result), "авторов:", len({p[1] for p in result}))

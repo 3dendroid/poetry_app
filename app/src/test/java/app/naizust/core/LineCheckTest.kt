@@ -47,4 +47,8 @@ class LineCheckTest {
         assertEquals("Что ищет он в стране далекой", hint(e, "что ищет он в стране дал"))
         assertEquals(e, hint(e, "что ищет он в стране далекой"))
     }
+
+    @Test
+    fun `hint keeps words with a forgiven typo`() =
+        assertEquals("Скрыпит под снегом старый дом", hint("Скрыпит под снегом старый дом", "Скрипит под снегом старый"))
 }

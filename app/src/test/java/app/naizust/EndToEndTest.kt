@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -63,14 +64,48 @@ class EndToEndTest {
         enter(line)
     }
 
+    private fun start() = compose.setContent {
+        key(launch) {
+            val container = remember { container() }
+            NaizustTheme { NaizustApp(container) }
+        }
+    }
+
+    /** Второе нажатие приходится на анимацию перехода. */
+    private fun doubleTap(node: SemanticsNodeInteraction) {
+        compose.mainClock.autoAdvance = false
+        node.performClick()
+        compose.mainClock.advanceTimeBy(100)
+        runCatching { node.performClick() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `double tap on back closes one screen`() {
+        start()
+        tap("Из библиотеки")
+        see("Иннокентий Анненский")
+        doubleTap(compose.onNodeWithContentDescription("Назад"))
+        see("Мои стихи")
+    }
+
+    @Test
+    fun `double tap on a poem opens it once`() {
+        start()
+        tap("Из библиотеки")
+        tap("Иннокентий Анненский")
+        see("Ego")
+        doubleTap(compose.onNodeWithText("Ego"))
+        see("Учить")
+        back()
+        see("Ego")
+        compose.onNodeWithText("Учить").assertDoesNotExist()
+    }
+
     @Test
     fun `find, take, write with a mistake, write clean, restart`() {
-        compose.setContent {
-            key(launch) {
-                val container = remember { container() }
-                NaizustTheme { NaizustApp(container) }
-            }
-        }
+        start()
         tap("Из библиотеки")
         see("Иннокентий Анненский")
         compose.onNode(hasSetTextAction()).performTextReplacement("белеет парус одинокой")

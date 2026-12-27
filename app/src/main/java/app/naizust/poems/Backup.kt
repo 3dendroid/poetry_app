@@ -1,6 +1,7 @@
 package app.naizust.poems
 
 import app.naizust.core.searchForm
+import app.naizust.core.withoutInvisible
 import app.naizust.core.writingLines
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -45,7 +46,7 @@ internal fun decodeBackup(json: String): List<BackupPoem> {
         !lines.isEmpty() && poem.cleanLines.all { it in lines }
     }
     if (!valid) throw BadBackupException()
-    return file.poems
+    return file.poems.map { it.copy(text = it.text.withoutInvisible()) }
 }
 
 /** Одно и то же стихотворение: из библиотеки — по её номеру, своё — по содержанию. */

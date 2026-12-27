@@ -23,3 +23,8 @@ fun searchForm(text: String): String = words(text).joinToString(" ") { it.normal
 /** Строки, которые пишут по памяти: пустые и состоящие из одних знаков пропускаются. */
 fun writingLines(text: String): List<String> =
     text.lines().filter { words(it).isNotEmpty() }.map { line -> line.trim { it.isWhitespace() || it == '\u00A0' } }
+
+private val INVISIBLE = Regex("\\p{Cf}")
+
+/** Убирает мягкие переносы и другие невидимые знаки: они приходят с веб-страниц и рвут слова. */
+fun String.withoutInvisible(): String = replace(INVISIBLE, "")

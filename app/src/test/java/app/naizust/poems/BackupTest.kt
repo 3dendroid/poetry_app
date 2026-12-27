@@ -81,4 +81,11 @@ class BackupTest {
         assertEquals(0, other.list().first().size)
         assertEquals(1, other.importJson("""{"format":1,"poems":[$good]}"""))
     }
+
+    @Test
+    fun `invisible characters are dropped from a file too`() = runTest {
+        val json = """{"format":1,"poems":[{"libraryId":null,"title":"Т","author":"","year":null,"text":"Бе\u00ADлеет","addedAt":1,"lastAcceptedAt":null,"cleanLines":[0]}]}"""
+        assertEquals(1, phone.importJson(json))
+        assertEquals("Белеет", phone.content().single().second.lines.single().text)
+    }
 }

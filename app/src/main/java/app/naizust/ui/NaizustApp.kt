@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -45,6 +46,13 @@ import kotlinx.serialization.Serializable
 @Serializable data class Edit(val id: Long? = null)
 @Serializable data object About
 
+/** Во время анимации перехода экран ещё не RESUMED: второе быстрое нажатие пропускается. */
+private val NavController.settled get() = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
+
+private fun NavController.back() { if (settled) popBackStack() }
+
+private fun NavController.open(route: Any) { if (settled) navigate(route) }
+
 @Composable
 fun NaizustApp(container: AppContainer) {
     val nav = rememberNavController()
@@ -55,13 +63,13 @@ fun NaizustApp(container: AppContainer) {
             val author = entry.toRoute<Author>().name
             val vm = viewModel { AuthorViewModel(container.library, author) }
             val poems by vm.poems.collectAsStateWithLifecycle()
-            AuthorScreen(author, poems, onPoem = { nav.navigate(LibraryPoem(it)) }, onBack = nav::popBackStack)
+            AuthorScreen(author, poems, onPoem = { nav.open(LibraryPoem(it)) }, onBack = nav::back)
         }
         composable<LibraryPoem> { ReadingRoute(container, nav, libraryId = it.toRoute<LibraryPoem>().id, myId = null) }
         composable<MyPoem> { ReadingRoute(container, nav, libraryId = null, myId = it.toRoute<MyPoem>().id) }
         composable<Writing> { WritingRoute(container, nav, it.toRoute<Writing>().id) }
         composable<Edit> { EditRoute(container, nav, it.toRoute<Edit>().id) }
-        composable<About> { AboutScreen(onBack = nav::popBackStack) }
+        composable<About> { AboutScreen(onBack = nav::back) }
     }
 }
 
@@ -87,12 +95,12 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
         poems = poems,
         now = now,
         zone = container.clock.zone,
-        onOpen = { nav.navigate(MyPoem(it)) },
-        onAddFromLibrary = { nav.navigate(Library) },
-        onAddOwn = { nav.navigate(Edit()) },
+        onOpen = { nav.open(MyPoem(it)) },
+        onAddFromLibrary = { nav.open(Library) },
+        onAddOwn = { nav.open(Edit()) },
         onSave = { save.launch("naizust-${LocalDate.now(container.clock)}.json") },
         onLoad = { load.launch(arrayOf("*/*")) },
-        onAbout = { nav.navigate(About) },
+        onAbout = { nav.open(About) },
         message = message,
         onMessageShown = vm::messageShown,
     )
@@ -108,10 +116,10 @@ private fun LibraryRoute(container: AppContainer, nav: NavController) {
         content = content,
         onQuery = vm::onQuery,
         onRetry = vm::retry,
-        onAuthor = { nav.navigate(Author(it)) },
-        onPoem = { nav.navigate(LibraryPoem(it)) },
-        onAddOwn = { nav.navigate(Edit()) },
-        onBack = nav::popBackStack,
+        onAuthor = { nav.open(Author(it)) },
+        onPoem = { nav.open(LibraryPoem(it)) },
+        onAddOwn = { nav.open(Edit()) },
+        onBack = nav::back,
     )
 }
 
@@ -127,10 +135,10 @@ private fun ReadingRoute(container: AppContainer, nav: NavController, libraryId:
     ReadingScreen(
         state = state,
         onLearn = vm::learn,
-        onWrite = { nav.navigate(Writing(it)) },
-        onEdit = { nav.navigate(Edit(it)) },
+        onWrite = { nav.open(Writing(it)) },
+        onEdit = { nav.open(Edit(it)) },
         onDelete = vm::delete,
-        onBack = nav::popBackStack,
+        onBack = nav::back,
     )
 }
 
@@ -140,7 +148,7 @@ private fun WritingRoute(container: AppContainer, nav: NavController, id: Long) 
     val state by vm.state.collectAsStateWithLifecycle()
     val input by vm.input.collectAsStateWithLifecycle()
     val title by vm.title.collectAsStateWithLifecycle()
-    WritingScreen(title, state, input, actions = vm, onBack = nav::popBackStack)
+    WritingScreen(title, state, input, actions = vm, onBack = nav::back)
 }
 
 @Composable
@@ -153,5 +161,5 @@ private fun EditRoute(container: AppContainer, nav: NavController, id: Long?) {
         nav.popBackStack()
         if (id == null) nav.navigate(MyPoem(new))
     }
-    EditScreen(state, vm::onTitle, vm::onAuthor, vm::onText, vm::save, onLeave = nav::popBackStack)
+    EditScreen(state, vm::onTitle, vm::onAuthor, vm::onText, vm::save, onLeave = nav::back)
 }

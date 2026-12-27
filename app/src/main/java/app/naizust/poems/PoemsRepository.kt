@@ -3,6 +3,7 @@ package app.naizust.poems
 import androidx.room.withTransaction
 import app.naizust.core.LineState
 import app.naizust.core.carryProgress
+import app.naizust.core.withoutInvisible
 import app.naizust.core.writingLines
 import java.time.Clock
 import java.time.Instant
@@ -144,7 +145,7 @@ private fun PoemWithLines.toPoem() = Poem(
 
 private fun cleanText(text: String): String {
     require(writingLines(text).isNotEmpty()) { "В тексте нет ни одного слова" }
-    return text.lines().joinToString("\n") { it.trimEnd() }.trim('\n')
+    return text.withoutInvisible().lines().joinToString("\n") { it.trimEnd() }.trim('\n')
 }
 
 private fun titleOrFirstLine(title: String, text: String): String =
