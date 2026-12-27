@@ -2,14 +2,75 @@ package app.naizust.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.naizust.poems.BadBackupException
 import app.naizust.poems.PoemSummary
 import app.naizust.poems.PoemsRepository
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class HomeViewModel(poems: PoemsRepository) : ViewModel() {
+sealed interface HomeMessage {
+    data object Saved : HomeMessage
+    data object SaveFailed : HomeMessage
+    data object BadFile : HomeMessage
+    data class Loaded(val count: Int) : HomeMessage
+}
+
+private const val MAX_BACKUP_BYTES = 20_000_000
+
+class HomeViewModel(private val repository: PoemsRepository) : ViewModel() {
     /** null, пока список не прочитан: иначе на миг мелькнёт «пусто». */
     val poems: StateFlow<List<PoemSummary>?> =
-        poems.list().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        repository.list().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _message = MutableStateFlow<HomeMessage?>(null)
+    val message: StateFlow<HomeMessage?> = _message
+
+    fun messageShown() { _message.value = null }
+
+    fun save(open: () -> OutputStream?) {
+        viewModelScope.launch {
+            _message.value = try {
+                val json = repository.exportJson()
+                withContext(Dispatchers.IO) {
+                    (open() ?: throw IOException("Файл не открылся")).use { it.write(json.toByteArray()) }
+                }
+                HomeMessage.Saved
+            } catch (_: IOException) {
+                HomeMessage.SaveFailed
+            }
+        }
+    }
+
+    fun load(open: () -> InputStream?) {
+        viewModelScope.launch {
+            _message.value = try {
+                HomeMessage.Loaded(repository.importJson(withContext(Dispatchers.IO) { read(open()) }))
+            } catch (_: IOException) {
+                HomeMessage.BadFile
+            } catch (_: BadBackupException) {
+                HomeMessage.BadFile
+            }
+        }
+    }
+
+    /** Выбрать можно любой файл, поэтому слишком большие не читаются до конца. */
+    private fun read(stream: InputStream?): String = (stream ?: throw IOException("Файл не открылся")).use { input ->
+        val buffer = ByteArray(MAX_BACKUP_BYTES + 1)
+        var size = 0
+        while (size < buffer.size) {
+            val n = input.read(buffer, size, buffer.size - size)
+            if (n < 0) break
+            size += n
+        }
+        if (size > MAX_BACKUP_BYTES) throw IOException("Файл слишком большой")
+        String(buffer, 0, size)
+    }
 }

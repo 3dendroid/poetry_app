@@ -44,4 +44,23 @@
     <string name="writing_repeat_these">Повторите эти строки:</string>
     <string name="writing_done">Готово</string>
     <string name="writing_again">Ещё раз</string>
+
+    <string name="edit_title">Свой текст</string>
+    <string name="edit_name">Название</string>
+    <string name="edit_author">Автор</string>
+    <string name="edit_text">Текст стихотворения</string>
+    <string name="save">Сохранить</string>
+    <string name="edit_leave_question">Выйти без сохранения?</string>
+    <string name="edit_leave">Выйти</string>
+
+    <string name="menu">Меню</string>
+    <string name="backup_save">Сохранить в файл</string>
+    <string name="backup_load">Загрузить из файла</string>
+    <string name="backup_saved">Сохранено</string>
+    <string name="backup_save_failed">Не удалось сохранить файл</string>
+    <string name="backup_loaded">Добавлено стихов: %1$d</string>
+    <string name="backup_bad">Не удалось прочитать файл. Ваши стихи не изменились</string>
+
+    <string name="about_title">О библиотеке</string>
+    <string name="about_text">Тексты библиотеки взяты из «Поэтического корпуса русского языка» Ильи Гусева (github.com/IlyaGusev/PoetryCorpus), лицензия Apache 2.0. Мы отобрали авторов, убрали повторы и примечания редакторов.</string>
 </resources>

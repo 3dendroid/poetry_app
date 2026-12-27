@@ -101,6 +101,27 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
         else dao.saveAttempt(attempt.copy(current = line + 1, currentDirty = false))
     }
 
+    suspend fun exportJson(): String = encodeBackup(
+        dao.all().map { row ->
+            val clean = row.toPoem().lines.withIndex().filter { it.value.clean }.map { it.index }
+            with(row.poem) { BackupPoem(libraryId, title, author, year, text, addedAt, lastAcceptedAt, clean) }
+        },
+    )
+
+    /** Добавляет стихи, которых ещё нет, и возвращает их число. Имеющиеся не меняются. */
+    suspend fun importJson(json: String): Int {
+        val poems = decodeBackup(json)
+        return db.withTransaction {
+            val known = dao.all().mapTo(mutableSetOf()) { with(it.poem) { sameness(libraryId, author, title, text) } }
+            poems.filter { known.add(sameness(it.libraryId, it.author, it.title, it.text)) }.onEach { poem ->
+                val lines = writingLines(poem.text).mapIndexed { i, text -> LineState(text, i in poem.cleanLines) }
+                with(poem) {
+                    insert(PoemRow(0, libraryId, title, author, year, text, addedAt, lastAcceptedAt), lines)
+                }
+            }.size
+        }
+    }
+
     private suspend fun insert(poem: PoemRow, lines: List<LineState>): Long {
         val id = dao.insert(poem)
         dao.insertLines(lines.toRows(id))

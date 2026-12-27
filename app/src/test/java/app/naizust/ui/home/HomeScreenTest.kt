@@ -1,7 +1,11 @@
 package app.naizust.ui.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,6 +24,7 @@ class HomeScreenTest {
     val compose = createComposeRule()
 
     private val now = Instant.parse("2026-12-27T09:00:00Z")
+    private var message by mutableStateOf<HomeMessage?>(null)
     private val events = mutableListOf<String>()
 
     private fun show(vararg poems: PoemSummary) = compose.setContent {
@@ -30,6 +35,11 @@ class HomeScreenTest {
             onOpen = { events += "open $it" },
             onAddFromLibrary = { events += "library" },
             onAddOwn = { events += "own" },
+            onSave = { events += "save" },
+            onLoad = { events += "load" },
+            onAbout = { events += "about" },
+            message = message,
+            onMessageShown = { message = null },
         )
     }
 
@@ -63,5 +73,22 @@ class HomeScreenTest {
         compose.onNodeWithText("Добавить").performClick()
         compose.onNodeWithText("Свой текст").performClick()
         assertEquals(listOf("library", "own"), events)
+    }
+
+    @Test
+    fun `menu saves and loads even when the list is empty`() {
+        show()
+        for (item in listOf("Сохранить в файл", "Загрузить из файла", "О библиотеке")) {
+            compose.onNodeWithContentDescription("Меню").performClick()
+            compose.onNodeWithText(item).performClick()
+        }
+        assertEquals(listOf("save", "load", "about"), events)
+    }
+
+    @Test
+    fun `result of loading is shown`() {
+        show()
+        message = HomeMessage.Loaded(2)
+        compose.onNodeWithText("Добавлено стихов: 2").assertIsDisplayed()
     }
 }

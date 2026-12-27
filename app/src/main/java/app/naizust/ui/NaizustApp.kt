@@ -1,11 +1,15 @@
 package app.naizust.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -16,6 +20,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.naizust.AppContainer
+import app.naizust.ui.about.AboutScreen
+import app.naizust.ui.edit.EditScreen
+import app.naizust.ui.edit.EditViewModel
 import app.naizust.ui.home.HomeScreen
 import app.naizust.ui.home.HomeViewModel
 import app.naizust.ui.library.AuthorScreen
@@ -26,6 +33,7 @@ import app.naizust.ui.reading.ReadingScreen
 import app.naizust.ui.reading.ReadingViewModel
 import app.naizust.ui.writing.WritingScreen
 import app.naizust.ui.writing.WritingViewModel
+import java.time.LocalDate
 import kotlinx.serialization.Serializable
 
 @Serializable data object Home
@@ -35,6 +43,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class MyPoem(val id: Long)
 @Serializable data class Writing(val id: Long)
 @Serializable data class Edit(val id: Long? = null)
+@Serializable data object About
 
 @Composable
 fun NaizustApp(container: AppContainer) {
@@ -51,7 +60,8 @@ fun NaizustApp(container: AppContainer) {
         composable<LibraryPoem> { ReadingRoute(container, nav, libraryId = it.toRoute<LibraryPoem>().id, myId = null) }
         composable<MyPoem> { ReadingRoute(container, nav, libraryId = null, myId = it.toRoute<MyPoem>().id) }
         composable<Writing> { WritingRoute(container, nav, it.toRoute<Writing>().id) }
-        composable<Edit> { }
+        composable<Edit> { EditRoute(container, nav, it.toRoute<Edit>().id) }
+        composable<About> { AboutScreen(onBack = nav::popBackStack) }
     }
 }
 
@@ -64,6 +74,15 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
         now = container.clock.instant()
         onPauseOrDispose { }
     }
+    val message by vm.message.collectAsStateWithLifecycle()
+    val files = LocalContext.current.contentResolver
+    val save = rememberLauncherForActivityResult(CreateDocument("application/json")) { uri ->
+        // «t» — стереть прежнее содержимое, если выбран существующий файл
+        if (uri != null) vm.save { files.openOutputStream(uri, "wt") }
+    }
+    val load = rememberLauncherForActivityResult(OpenDocument()) { uri ->
+        if (uri != null) vm.load { files.openInputStream(uri) }
+    }
     HomeScreen(
         poems = poems,
         now = now,
@@ -71,6 +90,11 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
         onOpen = { nav.navigate(MyPoem(it)) },
         onAddFromLibrary = { nav.navigate(Library) },
         onAddOwn = { nav.navigate(Edit()) },
+        onSave = { save.launch("naizust-${LocalDate.now(container.clock)}.json") },
+        onLoad = { load.launch(arrayOf("*/*")) },
+        onAbout = { nav.navigate(About) },
+        message = message,
+        onMessageShown = vm::messageShown,
     )
 }
 
@@ -117,4 +141,17 @@ private fun WritingRoute(container: AppContainer, nav: NavController, id: Long) 
     val input by vm.input.collectAsStateWithLifecycle()
     val title by vm.title.collectAsStateWithLifecycle()
     WritingScreen(title, state, input, actions = vm, onBack = nav::popBackStack)
+}
+
+@Composable
+private fun EditRoute(container: AppContainer, nav: NavController, id: Long?) {
+    val vm = viewModel { EditViewModel(container.poems, id, createSavedStateHandle()) }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val savedId by vm.savedId.collectAsStateWithLifecycle()
+    LaunchedEffect(savedId) {
+        val new = savedId ?: return@LaunchedEffect
+        nav.popBackStack()
+        if (id == null) nav.navigate(MyPoem(new))
+    }
+    EditScreen(state, vm::onTitle, vm::onAuthor, vm::onText, vm::save, onLeave = nav::popBackStack)
 }
