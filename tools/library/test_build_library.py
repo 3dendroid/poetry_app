@@ -28,6 +28,11 @@ def one(tmp_path, **kw):
     return build(tmp_path, [item(**kw)]).execute("SELECT * FROM poems").fetchone()
 
 
+def test_authors_have_years(tmp_path):
+    years = dict(build(tmp_path, [item()]).execute("SELECT name, years FROM authors").fetchall())
+    assert years["Александр Пушкин"] == "1799–1837" and years.keys() == b.AUTHORS.keys()
+
+
 def test_only_listed_authors_and_alias(tmp_path):
     con = build(tmp_path, [item(), item(author="Иосиф Бродский"), item(author="Апполон Григорьев")])
     assert [r[0] for r in con.execute("SELECT author FROM poems ORDER BY author")] == ["Александр Пушкин", "Аполлон Григорьев"]

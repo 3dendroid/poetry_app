@@ -18,3 +18,9 @@ The library `app/src/main/assets/library.db` is built from [PoetryCorpus](https:
 ```bash
 python3 -m pytest tools/library && python3 tools/library/build_library.py <PoetryCorpus>/datasets/corpus/all.xml app/src/main/assets
 ```
+
+Portraits `app/src/main/assets/portraits` are cut out of the Wikimedia Commons pictures listed in `tools/library/portraits.tsv` (needs Pillow):
+
+```bash
+python3 tools/library/portraits.py <folder for the originals> app/src/main/assets
+```

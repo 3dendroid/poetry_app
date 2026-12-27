@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -89,6 +90,11 @@ private fun Lines(state: WritingState.Line, input: String, actions: WritingActio
         if (state.done.isNotEmpty()) list.scrollToItem(state.done.lastIndex)
     }
     Column(modifier.imePadding()) {
+        LinearProgressIndicator(
+            progress = { (state.number - 1f) / state.total },
+            drawStopIndicator = {},
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).clearAndSetSemantics { },
+        )
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), list, verticalArrangement = Arrangement.Bottom) {
             items(state.done) { Done(it) }
         }
@@ -177,6 +183,7 @@ private fun LineField(input: String, actions: WritingActions) {
             },
             placeholder = { Text(stringResource(R.string.writing_field)) },
             textStyle = PoemText,
+            shape = MaterialTheme.shapes.medium,
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,

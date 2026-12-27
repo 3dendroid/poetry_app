@@ -40,6 +40,14 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun `searches titles and authors, and texts only when those find nothing`() = runTest {
+        val found = library.search("парус")
+        assertEquals(emptyList<LibraryItem>(), found.filterNot { "парус" in "${it.title} ${it.author}".lowercase() })
+        assertTrue(library.search("лермонтов парус").all { it.author == "Михаил Лермонтов" })
+        assertEquals("Парус", library.search("белеет парус одинокой").first().title)
+    }
+
+    @Test
     fun `query without words finds nothing and does not fail`() = runTest {
         for (q in listOf("", "\"*-", "*", "  ")) assertEquals(emptyList<LibraryItem>(), library.search(q))
         assertEquals(emptyList<LibraryItem>(), library.search("абракадаброид"))
@@ -56,6 +64,8 @@ class LibraryRepositoryTest {
         assertEquals("Иннокентий Анненский", authors.first().name)
         assertEquals("Николай Языков", authors.last().name)
         val fet = authors.first { it.name == "Афанасий Фет" }
+        assertEquals("1820–1892", fet.years)
+        assertTrue(authors.all { Regex("\\d{4}–\\d{4}").matches(it.years) })
         assertEquals(fet.count, library.byAuthor("Афанасий Фет").size)
     }
 

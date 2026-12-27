@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-data class LibraryAuthor(val name: String, val count: Int)
+data class LibraryAuthor(val name: String, val count: Int, val years: String)
 
 data class LibraryItem(val id: String, val title: String, val author: String)
 
@@ -30,27 +30,38 @@ class LibraryRepository(private val open: suspend () -> SQLiteDatabase) {
     }
 
     suspend fun authors(): List<LibraryAuthor> =
-        query("SELECT author, COUNT(*) FROM poems GROUP BY author ORDER BY author_sort") {
-            LibraryAuthor(it.getString(0), it.getInt(1))
+        query("SELECT author, COUNT(*), years FROM poems JOIN authors ON name = author GROUP BY author ORDER BY author_sort") {
+            LibraryAuthor(it.getString(0), it.getInt(1), it.getString(2))
         }
 
     /** Poems are already stored in title order. */
     suspend fun byAuthor(name: String): List<LibraryItem> =
         query("SELECT id, title, author FROM poems WHERE author = ? ORDER BY rowid", name, row = ::item)
 
-    /** Titles starting with the query first, then the words in a row, then everything else. */
+    /** Looks in titles and authors; only if nothing is there, in the texts, so a poem can be found by its first line. */
     suspend fun search(query: String): List<LibraryItem> {
         val form = searchForm(query)
         if (form.isEmpty()) return emptyList()
-        val sql = "SELECT id, title, author, rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?) FROM poems " +
-            "WHERE rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?) ORDER BY rowid"
-        val found = query(sql, "\"$form*\"", "$form*") { item(it) to (it.getInt(3) == 1) }
+        return searchTitles(form).ifEmpty { searchTexts(form) }
+    }
+
+    /** Titles starting with the query go first. */
+    private suspend fun searchTitles(form: String): List<LibraryItem> {
+        val words = "$form*".split(' ')
+        val sql = "SELECT id, title, author FROM poems WHERE " +
+            words.joinToString(" AND ") { "rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?)" } + " ORDER BY rowid"
+        val found = query(sql, *words.map { "title:$it OR author:$it" }.toTypedArray(), row = ::item)
         return withContext(Dispatchers.Default) {
-            val byRank = found.groupBy { (item, inARow) ->
-                if (searchForm(item.title).startsWith(form)) 0 else if (inARow) 1 else 2
-            }
-            (0..2).flatMap { byRank[it].orEmpty() }.take(SEARCH_LIMIT).map { it.first }
+            found.sortedBy { !searchForm(it.title).startsWith(form) }.take(SEARCH_LIMIT)
         }
+    }
+
+    /** Texts with the words in a row go first. */
+    private suspend fun searchTexts(form: String): List<LibraryItem> {
+        val sql = "SELECT id, title, author FROM poems " +
+            "WHERE rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?) " +
+            "ORDER BY rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?) DESC, rowid LIMIT $SEARCH_LIMIT"
+        return query(sql, "$form*", "\"$form*\"", row = ::item)
     }
 
     suspend fun poem(id: String): LibraryPoem? =

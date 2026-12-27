@@ -1,28 +1,31 @@
 package app.naizust.ui.home
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,12 +36,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.core.ago
 import app.naizust.core.linesOf
 import app.naizust.poems.PoemSummary
+import app.naizust.ui.Portrait
+import app.naizust.ui.Tabs
 import app.naizust.ui.TopBar
 import java.time.Instant
 import java.time.ZoneId
@@ -68,11 +75,10 @@ fun HomeScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopBar(stringResource(R.string.home_title)) {
-                if (!poems.isNullOrEmpty()) AddMenu(onAddFromLibrary, onAddOwn)
-                MoreMenu(onSave, onLoad, onAbout)
-            }
+            TopBar(stringResource(R.string.home_title)) { MoreMenu(onSave, onLoad, onAbout) }
         },
+        floatingActionButton = { if (!poems.isNullOrEmpty()) AddMenu(onAddFromLibrary, onAddOwn) },
+        bottomBar = { Tabs(onLibrary = onAddFromLibrary) },
     ) { padding ->
         when {
             poems == null -> Unit
@@ -82,16 +88,44 @@ fun HomeScreen(
     }
 }
 
+/** Lets the last card be scrolled out from under the add button. */
+private val ButtonSpace = 88.dp
+
 @Composable
 private fun PoemList(poems: List<PoemSummary>, now: Instant, zone: ZoneId, onOpen: (Long) -> Unit, padding: PaddingValues) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
-        items(poems, key = { it.id }) { poem ->
-            ListItem(
-                overlineContent = poem.author.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
-                supportingContent = { Text(status(poem, now, zone)) },
-                modifier = Modifier.clickable { onOpen(poem.id) },
-            ) { Text(poem.title) }
-            HorizontalDivider()
+    LazyColumn(
+        Modifier.padding(padding).fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = ButtonSpace),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(poems, key = { it.id }) { PoemCard(it, status(it, now, zone), onOpen) }
+    }
+}
+
+@Composable
+private fun PoemCard(poem: PoemSummary, status: String, onOpen: (Long) -> Unit) {
+    Card(
+        onClick = { onOpen(poem.id) },
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Portrait(poem.author.ifEmpty { poem.title }, Modifier.size(60.dp, 80.dp), MaterialTheme.shapes.small)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(poem.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+                if (poem.author.isNotEmpty()) Text(poem.author, style = MaterialTheme.typography.bodyMedium, color = quiet)
+                LinearProgressIndicator(
+                    progress = { poem.clean.toFloat() / poem.total },
+                    drawStopIndicator = {},
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics { },
+                )
+                Text(status, style = MaterialTheme.typography.bodySmall, color = quiet)
+            }
         }
     }
 }
@@ -115,7 +149,16 @@ private fun HomeMessage.text(): String = when (this) {
 @Composable
 private fun AddMenu(onAddFromLibrary: () -> Unit, onAddOwn: () -> Unit) {
     Menu(
-        button = { open -> TextButton(onClick = open) { Text(stringResource(R.string.add)) } },
+        button = { open ->
+            ExtendedFloatingActionButton(
+                onClick = open,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
+                Icon(painterResource(R.drawable.ic_add), contentDescription = null)
+                Text(stringResource(R.string.add), Modifier.padding(start = 12.dp))
+            }
+        },
         R.string.add_from_library to onAddFromLibrary,
         R.string.add_own to onAddOwn,
     )

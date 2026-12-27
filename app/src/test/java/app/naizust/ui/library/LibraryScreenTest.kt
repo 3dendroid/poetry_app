@@ -28,7 +28,7 @@ class LibraryScreenTest {
             onAuthor = { events += it },
             onPoem = { events += it },
             onAddOwn = { events += "own" },
-            onBack = {},
+            onHome = { events += "home" },
         )
     }
 
@@ -45,13 +45,22 @@ class LibraryScreenTest {
         show(
             LibraryContent.Found(
                 "п",
-                listOf(LibraryAuthor("Александр Пушкин", 401)),
+                listOf(LibraryAuthor("Александр Пушкин", 401, "1799–1837")),
                 listOf(LibraryItem("id1", "Парус", "Михаил Лермонтов")),
             ),
         )
         compose.onNodeWithText("Александр Пушкин").performClick()
         compose.onNodeWithText("Парус").performClick()
         assertEquals(listOf("Александр Пушкин", "id1"), events)
+    }
+
+    @Test
+    fun `authors are tiles with years`() {
+        show(LibraryContent.Authors(listOf(LibraryAuthor("Александр Пушкин", 401, "1799–1837"))))
+        compose.onNodeWithText("1799–1837").assertIsDisplayed()
+        compose.onNodeWithText("Александр Пушкин").performClick()
+        compose.onNodeWithText("Мои стихи").performClick()
+        assertEquals(listOf("Александр Пушкин", "home"), events)
     }
 
     @Test

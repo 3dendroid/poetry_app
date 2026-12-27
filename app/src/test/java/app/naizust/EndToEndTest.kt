@@ -75,8 +75,8 @@ class EndToEndTest {
     private fun doubleTap(node: SemanticsNodeInteraction) {
         compose.mainClock.autoAdvance = false
         node.performClick()
-        compose.mainClock.advanceTimeBy(100)
-        runCatching { node.performClick() }
+        compose.mainClock.advanceTimeBy(48)
+        try { node.performClick() } catch (_: AssertionError) { /* already gone */ }
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
     }
@@ -85,9 +85,23 @@ class EndToEndTest {
     fun `double tap on back closes one screen`() {
         start()
         tap("Из библиотеки")
-        see("Иннокентий Анненский")
+        tap("Иннокентий Анненский")
+        see("Ego")
         doubleTap(compose.onNodeWithContentDescription("Назад"))
-        see("Мои стихи")
+        see("Библиотека")
+    }
+
+    @Test
+    fun `back shows the previous screen at once`() {
+        start()
+        tap("Из библиотеки")
+        tap("Иннокентий Анненский")
+        see("Ego")
+        compose.mainClock.autoAdvance = false
+        back()
+        compose.mainClock.advanceTimeBy(200)
+        compose.onNodeWithText("Ego").assertDoesNotExist()
+        compose.mainClock.autoAdvance = true
     }
 
     @Test
@@ -125,8 +139,7 @@ class EndToEndTest {
         tap("Готово")
         see("Записать по памяти")
         back()
-        see("Библиотека")
-        back()
+        tap("Мои стихи")
         see("выучено · сегодня")
 
         launch++

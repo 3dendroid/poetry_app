@@ -65,4 +65,8 @@ class AuthorViewModel(library: LibraryRepository, author: String) : ViewModel() 
     val poems: StateFlow<List<LibraryItem>> =
         flow { emit(library.byAuthor(author)) }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val author: StateFlow<LibraryAuthor?> =
+        flow { emit(library.authors().find { it.name == author }) }
+            .stateIn(viewModelScope, SharingStarted.Lazily, null)
 }

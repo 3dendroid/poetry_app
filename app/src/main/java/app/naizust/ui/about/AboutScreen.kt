@@ -20,11 +20,15 @@ import app.naizust.ui.TopBar
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val assets = LocalContext.current.assets
-    val license = remember { assets.open("corpus-LICENSE.txt").use { it.reader().readText() } }
+    val texts = remember {
+        listOf("portraits/credits.txt", "corpus-LICENSE.txt", "literata-OFL.txt").map { file ->
+            assets.open(file).use { it.reader().readText() }
+        }
+    }
     Scaffold(topBar = { TopBar(stringResource(R.string.about_title), onBack) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Text(stringResource(R.string.about_text))
-            Text(license, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 24.dp))
+            texts.forEach { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 24.dp)) }
         }
     }
 }

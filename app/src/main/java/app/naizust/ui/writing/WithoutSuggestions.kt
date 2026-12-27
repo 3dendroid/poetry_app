@@ -10,6 +10,11 @@ import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 
+/** Gboard shows suggestions in a plain text field despite NO_SUGGESTIONS, so the field poses as a visible password. */
+internal fun withoutSuggestions(inputType: Int): Int =
+    (inputType and InputType.TYPE_MASK_VARIATION.inv()) or
+        InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+
 /** Asks the keyboard not to suggest words: autoCorrectEnabled = false only turns off autocorrection. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -20,8 +25,7 @@ fun WithoutSuggestions(content: @Composable () -> Unit) {
                 object : PlatformTextInputMethodRequest {
                     override fun createInputConnection(outAttributes: EditorInfo): InputConnection =
                         request.createInputConnection(outAttributes).also {
-                            outAttributes.inputType =
-                                outAttributes.inputType or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                            outAttributes.inputType = withoutSuggestions(outAttributes.inputType)
                         }
                 },
             )

@@ -12,12 +12,14 @@
     <string name="learned">выучено</string>
 
     <string name="library_title">Библиотека</string>
-    <string name="library_search">Автор, название или строчка</string>
+    <string name="library_search">Автор или стихотворение</string>
     <string name="library_clear">Очистить</string>
     <string name="library_nothing">Ничего не нашлось. Можно добавить свой текст</string>
     <string name="library_limited">Показаны первые %1$d. Уточните запрос</string>
     <string name="library_failed">Не удалось открыть библиотеку. Возможно, на телефоне мало места</string>
     <string name="retry">Повторить</string>
+
+    <string name="author_poems">Стихотворений: %1$d</string>
 
     <string name="learn">Учить</string>
     <string name="write">Записать по памяти</string>
@@ -62,5 +64,5 @@
     <string name="backup_bad">Не удалось прочитать файл. Ваши стихи не изменились</string>
 
     <string name="about_title">О библиотеке</string>
-    <string name="about_text">Тексты библиотеки взяты из «Поэтического корпуса русского языка» Ильи Гусева (github.com/IlyaGusev/PoetryCorpus), лицензия Apache 2.0. Мы отобрали авторов, убрали повторы и примечания редакторов.</string>
+    <string name="about_text">Тексты библиотеки взяты из «Поэтического корпуса русского языка» Ильи Гусева (github.com/IlyaGusev/PoetryCorpus), лицензия Apache 2.0. Мы отобрали авторов, убрали повторы и примечания редакторов.\n\nПортреты взяты с Викисклада (commons.wikimedia.org), шрифт — Literata, лицензия SIL Open Font License 1.1.</string>
 </resources>

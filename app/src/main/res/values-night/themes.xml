@@ -1,3 +1,5 @@
 <resources>
-    <style name="Theme.Naizust" parent="@android:style/Theme.Material.NoActionBar" />
+    <style name="Theme.Naizust" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
 </resources>

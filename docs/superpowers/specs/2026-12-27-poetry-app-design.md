@@ -33,23 +33,29 @@ Success: the owner learns poems in this app instead of the old one, and the app 
 ### 1. My poems (home)
 
 ```
-My poems                            [+ Add]
+My poems                                  ⋮
+┌─────────────────────────────────────────┐
+│ [portrait] Winter Morning               │
+│            Pushkin                      │
+│            ▬▬▬▬▬▬▬▬▬▬▬▭▭▭▭▭             │
+│            learning · 14 of 20 lines    │
+└─────────────────────────────────────────┘
+                                  [+ Add]
 ───────────────────────────────────────────
-Winter Morning · Pushkin
-  learning · 14 of 20 lines · 6 days ago
-The Sail · Lermontov
-  learned · 3 weeks ago
+     [My poems]              Library
 ```
 
+- The two main screens, "My poems" and "Library", are tabs of a bar at the bottom.
+
 - Poems that have not been written for the longest time come first. Those never written come before all others, by date added. **[my call]**
-- "Add" offers two options: from the library or your own text.
+- The "Add" button is always visible over the list and offers two options: from the library or your own text.
 - An empty list shows a short explanation and the same two buttons.
 - Deleting is done from the reading screen, with a confirmation: the progress is deleted together with the poem.
 
 ### 2. Library
 
-- With no query: a list of authors by surname, and each author's poems by title.
-- One search field: author, title, words from the text. Case and «ё/е» do not matter; the last word is matched by its beginning.
+- With no query: tiles of authors by surname, with a portrait and years of life; an author opens a page with their poems by title. Initials replace a missing portrait.
+- One search field: author and title. Texts are searched only when titles and authors give nothing, so that a poem can still be found by its first line. Case and «ё/е» do not matter; the last word is matched by its beginning.
 - If a poem has no title, its first line with an ellipsis is shown instead.
 - A result opens the reading screen with a "Learn" button. If the poem is already in the list, the button is "Write from memory".
 
@@ -76,7 +82,7 @@ The Sail                       line 3 of 12
 - **"Hint a word"** adds the next correct word after the correct beginning of the line; everything typed after that beginning is erased. Pressing it repeatedly can reveal the whole line. **[my call]**
 - A line is **clean** if it was accepted on the first check and without hints.
 - Empty input is not checked. Blank lines of the original are skipped automatically and not counted.
-- Keyboard autocorrection and suggestions are turned off in the field.
+- Keyboard autocorrection and suggestions are turned off in the field. Gboard ignores the usual request, so the field poses as a visible password.
 - An interrupted attempt is saved and can be resumed from the same line or started over.
 - At the end there is a summary: how many lines are clean, which are not, and an "Again" button.
 
@@ -127,6 +133,12 @@ The database is built by a separate repeatable script:
 Known limitations: the source has lost the division into stanzas; "Eugene Onegin" and the "By the curved seashore" excerpt are missing and can be added by hand; the texts may contain mistakes.
 
 **Before publishing**, the list of authors is checked separately: dates of death, posthumously published texts (their term counts from publication, which concerns Tsvetaeva and Voloshin, for example) and the rules of the countries where the app will be available. Doubtful authors are removed from the public version. This is not legal advice. The preliminary list is enough for a personal build.
+
+Portraits come from Wikimedia Commons (`tools/library/portraits.tsv` lists the files, licences and artists) and are shipped inside the app; the "About the library" screen credits them.
+
+## Look
+
+A book: paper and burgundy in the light theme, lamplight and amber in the dark one; titles and poems in the Literata typeface. Moving between screens takes 0.1 s.
 
 ## Approaches
 

@@ -17,8 +17,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w393dp-h780dp")
 class HomeScreenTest {
     @get:Rule
     val compose = createComposeRule()
@@ -72,7 +74,8 @@ class HomeScreenTest {
         compose.onNodeWithText("Из библиотеки").performClick()
         compose.onNodeWithText("Добавить").performClick()
         compose.onNodeWithText("Свой текст").performClick()
-        assertEquals(listOf("library", "own"), events)
+        compose.onNodeWithText("Библиотека").performClick()
+        assertEquals(listOf("library", "own", "library"), events)
     }
 
     @Test

@@ -3,6 +3,9 @@ package app.naizust.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +49,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class Edit(val id: Long? = null)
 @Serializable data object About
 
+/** The default is 700 ms: the old screen seems to be stuck. */
+private const val TRANSITION_MS = 100
+
 /** During a transition the screen is not RESUMED yet, so a quick second tap is ignored. */
 private val NavController.settled get() = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
 
@@ -56,14 +62,20 @@ private fun NavController.open(route: Any) { if (settled) navigate(route) }
 @Composable
 fun NaizustApp(container: AppContainer) {
     val nav = rememberNavController()
-    NavHost(nav, startDestination = Home) {
+    NavHost(
+        nav,
+        startDestination = Home,
+        enterTransition = { fadeIn(tween(TRANSITION_MS)) },
+        exitTransition = { fadeOut(tween(TRANSITION_MS)) },
+    ) {
         composable<Home> { HomeRoute(container, nav) }
         composable<Library> { LibraryRoute(container, nav) }
         composable<Author> { entry ->
             val author = entry.toRoute<Author>().name
             val vm = viewModel { AuthorViewModel(container.library, author) }
             val poems by vm.poems.collectAsStateWithLifecycle()
-            AuthorScreen(author, poems, onPoem = { nav.open(LibraryPoem(it)) }, onBack = nav::back)
+            val details by vm.author.collectAsStateWithLifecycle()
+            AuthorScreen(author, details, poems, onPoem = { nav.open(LibraryPoem(it)) }, onBack = nav::back)
         }
         composable<LibraryPoem> { ReadingRoute(container, nav, libraryId = it.toRoute<LibraryPoem>().id, myId = null) }
         composable<MyPoem> { ReadingRoute(container, nav, libraryId = null, myId = it.toRoute<MyPoem>().id) }
@@ -119,7 +131,7 @@ private fun LibraryRoute(container: AppContainer, nav: NavController) {
         onAuthor = { nav.open(Author(it)) },
         onPoem = { nav.open(LibraryPoem(it)) },
         onAddOwn = { nav.open(Edit()) },
-        onBack = nav::back,
+        onHome = nav::back,
     )
 }
 
