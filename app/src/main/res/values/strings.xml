@@ -25,4 +25,23 @@
     <string name="delete">Удалить</string>
     <string name="delete_question">Удалить стихотворение и прогресс?</string>
     <string name="delete_confirm">Да, удалить</string>
+
+    <string name="writing_line">строка %1$d из %2$d</string>
+    <string name="writing_hint">Подсказать слово</string>
+    <string name="writing_field">Пишите строку по памяти</string>
+    <string name="writing_missing">пропущено слово</string>
+    <string name="writing_wrong">неверно: %1$s</string>
+    <string name="writing_typo">опечатка: %1$s</string>
+    <string name="writing_not_clean">с ошибкой или подсказкой</string>
+    <string name="writing_choose">Что записываем?</string>
+    <string name="writing_whole">Целиком, %1$s</string>
+    <string name="writing_part">Строки %1$d–%2$d</string>
+    <string name="writing_unfinished">Вы остановились на строке %1$d из %2$d</string>
+    <string name="writing_resume">Продолжить</string>
+    <string name="writing_restart">Начать заново</string>
+    <string name="writing_summary">Без ошибок %1$s</string>
+    <string name="writing_perfect">Всё верно!</string>
+    <string name="writing_repeat_these">Повторите эти строки:</string>
+    <string name="writing_done">Готово</string>
+    <string name="writing_again">Ещё раз</string>
 </resources>

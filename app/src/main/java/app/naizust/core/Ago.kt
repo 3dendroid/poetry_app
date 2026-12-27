@@ -16,12 +16,12 @@ fun ago(then: Instant, now: Instant, zone: ZoneId): String {
     }
 }
 
-private fun count(n: Int, one: String, few: String, many: String): String {
-    val word = when {
-        n % 100 in 11..14 -> many
-        n % 10 == 1 -> one
-        n % 10 in 2..4 -> few
-        else -> many
-    }
-    return "$n $word назад"
+private fun count(n: Int, one: String, few: String, many: String) = "$n ${plural(n, one, few, many)} назад"
+
+/** Своя функция, а не ресурс plurals: тот выбирает форму по языку телефона, а интерфейс всегда русский. */
+internal fun plural(n: Int, one: String, few: String, many: String): String = when {
+    n % 100 in 11..14 -> many
+    n % 10 == 1 -> one
+    n % 10 in 2..4 -> few
+    else -> many
 }

@@ -24,6 +24,8 @@ import app.naizust.ui.library.LibraryScreen
 import app.naizust.ui.library.LibraryViewModel
 import app.naizust.ui.reading.ReadingScreen
 import app.naizust.ui.reading.ReadingViewModel
+import app.naizust.ui.writing.WritingScreen
+import app.naizust.ui.writing.WritingViewModel
 import kotlinx.serialization.Serializable
 
 @Serializable data object Home
@@ -48,7 +50,7 @@ fun NaizustApp(container: AppContainer) {
         }
         composable<LibraryPoem> { ReadingRoute(container, nav, libraryId = it.toRoute<LibraryPoem>().id, myId = null) }
         composable<MyPoem> { ReadingRoute(container, nav, libraryId = null, myId = it.toRoute<MyPoem>().id) }
-        composable<Writing> { }
+        composable<Writing> { WritingRoute(container, nav, it.toRoute<Writing>().id) }
         composable<Edit> { }
     }
 }
@@ -106,4 +108,13 @@ private fun ReadingRoute(container: AppContainer, nav: NavController, libraryId:
         onDelete = vm::delete,
         onBack = nav::popBackStack,
     )
+}
+
+@Composable
+private fun WritingRoute(container: AppContainer, nav: NavController, id: Long) {
+    val vm = viewModel { WritingViewModel(container.poems, id, createSavedStateHandle()) }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val input by vm.input.collectAsStateWithLifecycle()
+    val title by vm.title.collectAsStateWithLifecycle()
+    WritingScreen(title, state, input, actions = vm, onBack = nav::popBackStack)
 }

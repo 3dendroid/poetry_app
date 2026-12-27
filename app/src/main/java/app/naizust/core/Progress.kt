@@ -39,3 +39,5 @@ private fun commonLines(a: List<String>, b: List<String>): List<Pair<Int, Int>> 
 
 fun linesOf(clean: Int, total: Int): String =
     "$clean из $total ${if (total % 10 == 1 && total % 100 != 11) "строки" else "строк"}"
+
+fun lineCount(n: Int): String = "$n ${plural(n, "строка", "строки", "строк")}"

@@ -31,6 +31,7 @@ class ProgressTest {
 
     @Test
     fun `line counter agrees with the number`() {
+        assertEquals(listOf("21 строка", "33 строки", "12 строк"), listOf(21, 33, 12).map(::lineCount))
         assertEquals("14 из 20 строк", linesOf(14, 20))
         assertEquals("1 из 21 строки", linesOf(1, 21))
         assertEquals("0 из 11 строк", linesOf(0, 11))
