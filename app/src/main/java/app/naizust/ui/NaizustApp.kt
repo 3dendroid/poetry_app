@@ -1,6 +1,7 @@
 package app.naizust.ui
 
 import androidx.activity.BackEventCompat.Companion.EDGE_RIGHT
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
@@ -28,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.naizust.AppContainer
+import app.naizust.Settings
 import app.naizust.ui.about.AboutScreen
 import app.naizust.ui.edit.EditScreen
 import app.naizust.ui.edit.EditViewModel
@@ -39,6 +41,7 @@ import app.naizust.ui.library.LibraryScreen
 import app.naizust.ui.library.LibraryViewModel
 import app.naizust.ui.reading.ReadingScreen
 import app.naizust.ui.reading.ReadingViewModel
+import app.naizust.ui.settings.SettingsScreen
 import app.naizust.ui.writing.WritingScreen
 import app.naizust.ui.writing.WritingViewModel
 import java.time.LocalDate
@@ -51,6 +54,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class MyPoem(val id: Long)
 @Serializable data class Writing(val id: Long)
 @Serializable data class Edit(val id: Long? = null)
+@Serializable data object Preferences
 @Serializable data object About
 
 /** The default is 700 ms: the old screen seems to be stuck. */
@@ -93,6 +97,7 @@ fun NaizustApp(container: AppContainer) {
         composable<MyPoem> { ReadingRoute(container, nav, libraryId = null, myId = it.toRoute<MyPoem>().id) }
         composable<Writing> { WritingRoute(container, nav, it.toRoute<Writing>().id) }
         composable<Edit> { EditRoute(container, nav, it.toRoute<Edit>().id) }
+        composable<Preferences> { SettingsRoute(nav) }
         composable<About> { AboutScreen(onBack = nav::back) }
     }
 }
@@ -124,9 +129,24 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
         onAddOwn = { nav.open(Edit()) },
         onSave = { save.launch("naizust-${LocalDate.now(container.clock)}.json") },
         onLoad = { load.launch(arrayOf("*/*")) },
+        onSettings = { nav.open(Preferences) },
         onAbout = { nav.open(About) },
         message = message,
         onMessageShown = vm::messageShown,
+    )
+}
+
+/** The settings are applied when the activity starts, so a change restarts it; the open screens are kept. */
+@Composable
+private fun SettingsRoute(nav: NavController) {
+    val activity = LocalActivity.current
+    val settings = Settings(LocalContext.current)
+    SettingsScreen(
+        theme = settings.theme,
+        language = settings.language,
+        onTheme = { settings.theme = it; activity?.recreate() },
+        onLanguage = { settings.language = it; activity?.recreate() },
+        onBack = nav::back,
     )
 }
 

@@ -11,6 +11,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.sp
 import app.naizust.R
 
@@ -78,5 +79,5 @@ fun NaizustTheme(content: @Composable () -> Unit) {
     MaterialTheme(if (isSystemInDarkTheme()) Dark else Light, typography = BookTypography, content = content)
 }
 
-/** Poem text when reading and writing. */
-val PoemText = TextStyle(fontFamily = Literata, fontSize = 19.sp, lineHeight = 30.sp)
+/** Poem text when reading and writing. The rest of a line that does not fit is indented, as in books, not to look like a new line. */
+val PoemText = TextStyle(fontFamily = Literata, fontSize = 18.sp, lineHeight = 28.sp, textIndent = TextIndent(restLine = 32.sp))

@@ -52,10 +52,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.core.Mark
-import app.naizust.core.lineCount
-import app.naizust.core.linesOf
 import app.naizust.ui.PoemText
 import app.naizust.ui.TopBar
+import app.naizust.ui.lineCount
+import app.naizust.ui.linesOf
 
 @Composable
 fun WritingScreen(title: String, state: WritingState, input: String, actions: WritingActions, onBack: () -> Unit) {

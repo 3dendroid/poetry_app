@@ -1,6 +1,6 @@
 # Naizust
 
-An Android app for learning Russian poems by heart («наизусть» means "by heart"). Find a poem in the built-in library or add your own, then write it from memory with every line checked. Works offline. The app interface is in Russian.
+An Android app for learning Russian poems by heart («наизусть» means "by heart"). Find a poem in the built-in library or add your own, then write it from memory with every line checked. Works offline. The app interface is in Russian or English.
 
 - [Design](docs/superpowers/specs/2026-12-27-poetry-app-design.md)
 - [How to install it on a phone](docs/release.md)

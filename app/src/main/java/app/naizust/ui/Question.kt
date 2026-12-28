@@ -14,9 +14,10 @@ import app.naizust.R
 
 /** A question with everything centered: AlertDialog itself puts the buttons at the right edge. */
 @Composable
-fun Question(text: Int, confirm: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun Question(title: Int, text: Int, confirm: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        title = { Text(stringResource(title), Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
         text = { Text(stringResource(text), Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
         confirmButton = {
             Row(Modifier.fillMaxWidth(), Arrangement.Center) {

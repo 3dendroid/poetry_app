@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = "w393dp-h780dp")
+@Config(qualifiers = "+w393dp-h780dp")
 class HomeScreenTest {
     @get:Rule
     val compose = createComposeRule()
@@ -39,6 +39,7 @@ class HomeScreenTest {
             onAddOwn = { events += "own" },
             onSave = { events += "save" },
             onLoad = { events += "load" },
+            onSettings = { events += "settings" },
             onAbout = { events += "about" },
             message = message,
             onMessageShown = { message = null },

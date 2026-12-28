@@ -53,6 +53,7 @@ fun ReadingScreen(
     if (asking) {
         Question(
             R.string.delete_question,
+            R.string.delete_explanation,
             R.string.delete_confirm,
             onConfirm = { asking = false; onDelete() },
             onDismiss = { asking = false },

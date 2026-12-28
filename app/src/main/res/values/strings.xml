@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Наизусть</string>
+    <string name="app_name" translatable="false">Наизусть</string>
     <string name="back">Назад</string>
     <string name="cancel">Отмена</string>
 
@@ -25,7 +25,8 @@
     <string name="write">Записать по памяти</string>
     <string name="edit">Изменить</string>
     <string name="delete">Удалить</string>
-    <string name="delete_question">Удалить стихотворение и прогресс?</string>
+    <string name="delete_question">Удалить стихотворение?</string>
+    <string name="delete_explanation">Прогресс тоже удалится</string>
     <string name="delete_confirm">Да, удалить</string>
 
     <string name="writing_line">строка %1$d из %2$d</string>
@@ -53,6 +54,7 @@
     <string name="edit_text">Текст стихотворения</string>
     <string name="save">Сохранить</string>
     <string name="edit_leave_question">Выйти без сохранения?</string>
+    <string name="edit_leave_explanation">Изменения пропадут</string>
     <string name="edit_leave">Выйти</string>
 
     <string name="menu">Меню</string>
@@ -62,6 +64,54 @@
     <string name="backup_save_failed">Не удалось сохранить файл</string>
     <string name="backup_loaded">Добавлено стихов: %1$d</string>
     <string name="backup_bad">Не удалось прочитать файл. Ваши стихи не изменились</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_theme">Тема</string>
+    <string name="theme_system">Как в телефоне</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="settings_language">Язык</string>
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_english" translatable="false">English</string>
+
+    <string name="today">сегодня</string>
+    <string name="yesterday">вчера</string>
+    <plurals name="days_ago">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+    <plurals name="weeks_ago">
+        <item quantity="one">%1$d неделю назад</item>
+        <item quantity="few">%1$d недели назад</item>
+        <item quantity="many">%1$d недель назад</item>
+        <item quantity="other">%1$d недели назад</item>
+    </plurals>
+    <plurals name="months_ago">
+        <item quantity="one">%1$d месяц назад</item>
+        <item quantity="few">%1$d месяца назад</item>
+        <item quantity="many">%1$d месяцев назад</item>
+        <item quantity="other">%1$d месяца назад</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">%1$d год назад</item>
+        <item quantity="few">%1$d года назад</item>
+        <item quantity="many">%1$d лет назад</item>
+        <item quantity="other">%1$d года назад</item>
+    </plurals>
+    <plurals name="lines">
+        <item quantity="one">%1$d строка</item>
+        <item quantity="few">%1$d строки</item>
+        <item quantity="many">%1$d строк</item>
+        <item quantity="other">%1$d строки</item>
+    </plurals>
+    <plurals name="lines_of">
+        <item quantity="one">%1$d из %2$d строки</item>
+        <item quantity="few">%1$d из %2$d строк</item>
+        <item quantity="many">%1$d из %2$d строк</item>
+        <item quantity="other">%1$d из %2$d строки</item>
+    </plurals>
 
     <string name="about_title">О библиотеке</string>
     <string name="about_text">Тексты библиотеки взяты из «Поэтического корпуса русского языка» Ильи Гусева (github.com/IlyaGusev/PoetryCorpus), лицензия Apache 2.0. Мы отобрали авторов, убрали повторы и примечания редакторов.\n\nПортреты взяты с Викисклада (commons.wikimedia.org), шрифт — Literata, лицензия SIL Open Font License 1.1.</string>

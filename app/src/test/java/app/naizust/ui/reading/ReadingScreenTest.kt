@@ -69,7 +69,7 @@ class ReadingScreenTest {
         show(myId = runBlocking { poems.add(NewPoem(null, "Моё", "Я", null, "Раз")) })
         waitFor("Изменить")
         compose.onNodeWithText("Удалить").performClick()
-        compose.onNodeWithText("Удалить стихотворение и прогресс?").assertIsDisplayed()
+        compose.onNodeWithText("Удалить стихотворение?").assertIsDisplayed()
         compose.onNodeWithText("Отмена").performClick()
         assertEquals(1, count())
         compose.onNodeWithText("Удалить").performClick()
@@ -83,7 +83,7 @@ class ReadingScreenTest {
         waitFor("Изменить")
         compose.onNodeWithText("Удалить").performClick()
         fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
-        val question = bounds("Удалить стихотворение и прогресс?")
+        val question = bounds("Удалить стихотворение?")
         assertEquals(question.center.x, (bounds("Отмена").left + bounds("Да, удалить").right) / 2, 2f)
     }
 }

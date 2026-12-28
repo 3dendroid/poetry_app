@@ -1,0 +1,94 @@
+<resources>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="home_title">My poems</string>
+    <string name="home_empty">The poems you are learning will appear here</string>
+    <string name="add">Add</string>
+    <string name="add_from_library">From the library</string>
+    <string name="add_own">My own text</string>
+    <string name="learning">learning · %1$s</string>
+    <string name="learned">learned</string>
+    <string name="library_title">Library</string>
+    <string name="library_search">Author or poem</string>
+    <string name="library_clear">Clear</string>
+    <string name="library_nothing">Nothing found. You can add your own text</string>
+    <string name="library_limited">Only %1$d results shown. Try a longer query</string>
+    <string name="library_failed">The library could not be opened. The phone may be low on space</string>
+    <string name="retry">Try again</string>
+    <string name="author_poems">Poems: %1$d</string>
+    <string name="learn">Learn</string>
+    <string name="write">Write from memory</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="delete_question">Delete the poem?</string>
+    <string name="delete_explanation">Your progress will be deleted too</string>
+    <string name="delete_confirm">Yes, delete</string>
+    <string name="writing_line">line %1$d of %2$d</string>
+    <string name="writing_hint">Give me a word</string>
+    <string name="writing_field">Write the line from memory</string>
+    <string name="writing_missing">missing word</string>
+    <string name="writing_wrong">wrong: %1$s</string>
+    <string name="writing_typo">typo: %1$s</string>
+    <string name="writing_not_clean">with a mistake or a hint</string>
+    <string name="writing_choose">What shall we write?</string>
+    <string name="writing_whole">All of it, %1$s</string>
+    <string name="writing_part">Lines %1$d–%2$d</string>
+    <string name="writing_unfinished">You stopped at line %1$d of %2$d</string>
+    <string name="writing_resume">Continue</string>
+    <string name="writing_restart">Start over</string>
+    <string name="writing_summary">Without mistakes: %1$s</string>
+    <string name="writing_perfect">All correct!</string>
+    <string name="writing_repeat_these">Practise these lines:</string>
+    <string name="writing_done">Done</string>
+    <string name="writing_again">Once more</string>
+    <string name="edit_title">My own text</string>
+    <string name="edit_name">Title</string>
+    <string name="edit_author">Author</string>
+    <string name="edit_text">Text of the poem</string>
+    <string name="save">Save</string>
+    <string name="edit_leave_question">Leave without saving?</string>
+    <string name="edit_leave_explanation">Your changes will be lost</string>
+    <string name="edit_leave">Leave</string>
+    <string name="menu">Menu</string>
+    <string name="backup_save">Save to a file</string>
+    <string name="backup_load">Load from a file</string>
+    <string name="backup_saved">Saved</string>
+    <string name="backup_save_failed">The file could not be saved</string>
+    <string name="backup_loaded">Poems added: %1$d</string>
+    <string name="backup_bad">The file could not be read. Your poems have not changed</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Same as the phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="today">today</string>
+    <string name="yesterday">yesterday</string>
+    <string name="about_title">About the library</string>
+    <string name="about_text">The texts come from the “Poetry corpus of the Russian language” by Ilya Gusev (github.com/IlyaGusev/PoetryCorpus), Apache License 2.0. We chose the authors and removed duplicates and editors\' notes.\n\nThe portraits come from Wikimedia Commons (commons.wikimedia.org). The typeface is Literata, SIL Open Font License 1.1.</string>
+
+    <plurals name="days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="weeks_ago">
+        <item quantity="one">%1$d week ago</item>
+        <item quantity="other">%1$d weeks ago</item>
+    </plurals>
+    <plurals name="months_ago">
+        <item quantity="one">%1$d month ago</item>
+        <item quantity="other">%1$d months ago</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">%1$d year ago</item>
+        <item quantity="other">%1$d years ago</item>
+    </plurals>
+    <plurals name="lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <plurals name="lines_of">
+        <item quantity="one">%1$d of %2$d line</item>
+        <item quantity="other">%1$d of %2$d lines</item>
+    </plurals>
+</resources>

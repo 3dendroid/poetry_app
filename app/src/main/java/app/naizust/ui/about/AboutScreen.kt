@@ -22,7 +22,8 @@ fun AboutScreen(onBack: () -> Unit) {
     val assets = LocalContext.current.assets
     val texts = remember {
         listOf("portraits/credits.txt", "corpus-LICENSE.txt", "literata-OFL.txt").map { file ->
-            assets.open(file).use { it.reader().readText() }
+            val text = assets.open(file).use { it.reader().readText() }
+            if (file == "portraits/credits.txt") text else unwrapped(text)
         }
     }
     Scaffold(topBar = { TopBar(stringResource(R.string.about_title), onBack) }) { padding ->
@@ -32,3 +33,7 @@ fun AboutScreen(onBack: () -> Unit) {
         }
     }
 }
+
+/** The licences are wrapped for a wide window: on a phone every line would break twice. */
+internal fun unwrapped(text: String): String =
+    text.trim().split(Regex("\\n\\s*\\n")).joinToString("\n\n") { part -> part.lines().joinToString(" ") { it.trim() } }

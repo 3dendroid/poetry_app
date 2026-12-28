@@ -41,12 +41,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.naizust.R
-import app.naizust.core.ago
-import app.naizust.core.linesOf
 import app.naizust.poems.PoemSummary
 import app.naizust.ui.Portrait
 import app.naizust.ui.Tabs
 import app.naizust.ui.TopBar
+import app.naizust.ui.ago
+import app.naizust.ui.linesOf
 import java.time.Instant
 import java.time.ZoneId
 
@@ -60,6 +60,7 @@ fun HomeScreen(
     onAddOwn: () -> Unit,
     onSave: () -> Unit,
     onLoad: () -> Unit,
+    onSettings: () -> Unit,
     onAbout: () -> Unit,
     message: HomeMessage?,
     onMessageShown: () -> Unit,
@@ -75,7 +76,7 @@ fun HomeScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopBar(stringResource(R.string.home_title)) { MoreMenu(onSave, onLoad, onAbout) }
+            TopBar(stringResource(R.string.home_title)) { MoreMenu(onSave, onLoad, onSettings, onAbout) }
         },
         floatingActionButton = { if (!poems.isNullOrEmpty()) AddMenu(onAddFromLibrary, onAddOwn) },
         bottomBar = { Tabs(onLibrary = onAddFromLibrary) },
@@ -165,13 +166,14 @@ private fun AddMenu(onAddFromLibrary: () -> Unit, onAddOwn: () -> Unit) {
 }
 
 @Composable
-private fun MoreMenu(onSave: () -> Unit, onLoad: () -> Unit, onAbout: () -> Unit) {
+private fun MoreMenu(onSave: () -> Unit, onLoad: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit) {
     Menu(
         button = { open ->
             IconButton(onClick = open) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.menu)) }
         },
         R.string.backup_save to onSave,
         R.string.backup_load to onLoad,
+        R.string.settings_title to onSettings,
         R.string.about_title to onAbout,
     )
 }

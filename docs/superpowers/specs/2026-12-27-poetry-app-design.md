@@ -2,7 +2,7 @@
 
 **[my call]** marks a choice made by Claude rather than the owner. Any such choice can be changed.
 
-The app interface is in Russian; the screens below are shown in English translation.
+The app interface is in Russian by default, with English in the settings; the screens below are shown in English translation.
 
 ## Why
 
@@ -20,7 +20,7 @@ Success: the owner learns poems in this app instead of the old one, and the app 
 
 - iPhone, a server, sign-up, ads, payments, analytics.
 - Reminders, voice input, a word-shuffling game, spaced repetition.
-- An interface in any language other than Russian.
+- An interface in languages other than Russian and English.
 
 ## What counts as failure
 
@@ -136,9 +136,13 @@ Known limitations: the source has lost the division into stanzas; "Eugene Onegin
 
 Portraits come from Wikimedia Commons (`tools/library/portraits.tsv` lists the files, licences and artists) and are shipped inside the app; the "About the library" screen credits them.
 
+## Settings
+
+The menu opens the settings: the theme (same as the phone, light, dark) and the language (Russian, English). Russian is the default on every phone, because the poems are Russian. Poems and authors' names are never translated.
+
 ## Look
 
-A book: paper and burgundy in the light theme, lamplight and amber in the dark one; titles and poems in the Literata typeface. Moving between screens takes 0.1 s; with the back gesture the page follows the finger.
+A book: paper and burgundy in the light theme, lamplight and amber in the dark one; titles and poems in the Literata typeface. The rest of a poem line that does not fit is indented, not to look like a new line. Moving between screens takes 0.1 s; with the back gesture the page follows the finger.
 
 ## Approaches
 

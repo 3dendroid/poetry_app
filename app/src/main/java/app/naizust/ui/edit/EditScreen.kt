@@ -76,6 +76,7 @@ fun EditScreen(
     if (asking) {
         Question(
             R.string.edit_leave_question,
+            R.string.edit_leave_explanation,
             R.string.edit_leave,
             onConfirm = { asking = false; onLeave() },
             onDismiss = { asking = false },
