@@ -1,6 +1,8 @@
 package app.naizust
 
 import android.content.Context
+import androidx.activity.BackEventCompat
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -10,7 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,6 +29,8 @@ import app.naizust.ui.NaizustApp
 import app.naizust.ui.NaizustTheme
 import app.naizust.ui.writing.PARUS
 import java.time.Clock
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +39,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class EndToEndTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private var launch by mutableIntStateOf(1)
@@ -102,6 +106,28 @@ class EndToEndTest {
         compose.mainClock.advanceTimeBy(200)
         compose.onNodeWithText("Ego").assertDoesNotExist()
         compose.mainClock.autoAdvance = true
+    }
+
+    @Test
+    fun `back gesture moves the whole page with the finger`() {
+        start()
+        tap("Из библиотеки")
+        tap("Иннокентий Анненский")
+        see("Ego")
+        val before = compose.onNodeWithText("Ego").fetchSemanticsNode().boundsInRoot
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        fun event(progress: Float) = BackEventCompat(0f, 0f, progress, BackEventCompat.EDGE_RIGHT)
+        compose.runOnUiThread { dispatcher.dispatchOnBackStarted(event(0f)) }
+        compose.waitForIdle()
+        compose.runOnUiThread { dispatcher.dispatchOnBackProgressed(event(0.3f)) }
+        compose.waitForIdle()
+        val during = compose.onNodeWithText("Ego").fetchSemanticsNode()
+        assertEquals("not shrunk", before.height, during.boundsInRoot.height, 0.5f)
+        assertEquals("not shifted down", before.top, during.boundsInRoot.top, 0.5f)
+        assertTrue("moved to the left", during.positionInRoot.x < before.left - 10)
+        compose.runOnUiThread { dispatcher.onBackPressed() }
+        see("Библиотека")
+        compose.onNodeWithText("Ego").assertDoesNotExist()
     }
 
     @Test

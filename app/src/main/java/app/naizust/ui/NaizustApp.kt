@@ -1,11 +1,15 @@
 package app.naizust.ui
 
+import androidx.activity.BackEventCompat.Companion.EDGE_RIGHT
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,6 +56,9 @@ import kotlinx.serialization.Serializable
 /** The default is 700 ms: the old screen seems to be stuck. */
 private const val TRANSITION_MS = 100
 
+/** The page follows the finger, this is the time of the whole way. */
+private const val GESTURE_MS = 200
+
 /** During a transition the screen is not RESUMED yet, so a quick second tap is ignored. */
 private val NavController.settled get() = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
 
@@ -67,6 +74,11 @@ fun NaizustApp(container: AppContainer) {
         startDestination = Home,
         enterTransition = { fadeIn(tween(TRANSITION_MS)) },
         exitTransition = { fadeOut(tween(TRANSITION_MS)) },
+        // By default the back gesture shrinks the page into a card over the previous one.
+        predictivePopEnterTransition = { EnterTransition.None },
+        predictivePopExitTransition = { edge ->
+            slideOutHorizontally(tween(GESTURE_MS, easing = LinearEasing)) { if (edge == EDGE_RIGHT) -it else it }
+        },
     ) {
         composable<Home> { HomeRoute(container, nav) }
         composable<Library> { LibraryRoute(container, nav) }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.ui.PoemText
+import app.naizust.ui.Question
 import app.naizust.ui.TopBar
 
 @Composable
@@ -74,13 +74,11 @@ fun EditScreen(
         }
     }
     if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            text = { Text(stringResource(R.string.edit_leave_question)) },
-            confirmButton = {
-                TextButton(onClick = { asking = false; onLeave() }) { Text(stringResource(R.string.edit_leave)) }
-            },
-            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
+        Question(
+            R.string.edit_leave_question,
+            R.string.edit_leave,
+            onConfirm = { asking = false; onLeave() },
+            onDismiss = { asking = false },
         )
     }
 }

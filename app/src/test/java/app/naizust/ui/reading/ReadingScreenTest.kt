@@ -76,4 +76,14 @@ class ReadingScreenTest {
         compose.onNodeWithText("Да, удалить").performClick()
         compose.waitUntil(5_000) { count() == 0 }
     }
+
+    @Test
+    fun `buttons of the question are centered under its text`() {
+        show(myId = runBlocking { poems.add(NewPoem(null, "Моё", "Я", null, "Раз")) })
+        waitFor("Изменить")
+        compose.onNodeWithText("Удалить").performClick()
+        fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+        val question = bounds("Удалить стихотворение и прогресс?")
+        assertEquals(question.center.x, (bounds("Отмена").left + bounds("Да, удалить").right) / 2, 2f)
+    }
 }

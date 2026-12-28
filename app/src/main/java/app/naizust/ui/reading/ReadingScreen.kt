@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.ui.PoemText
+import app.naizust.ui.Question
 import app.naizust.ui.TopBar
 
 @Composable
@@ -51,7 +51,12 @@ fun ReadingScreen(
         if (state != null) PoemPage(state, Modifier.padding(padding))
     }
     if (asking) {
-        DeleteDialog(onConfirm = { asking = false; onDelete() }, onDismiss = { asking = false })
+        Question(
+            R.string.delete_question,
+            R.string.delete_confirm,
+            onConfirm = { asking = false; onDelete() },
+            onDismiss = { asking = false },
+        )
     }
 }
 
@@ -84,14 +89,4 @@ private fun MainButton(state: ReadingState, onLearn: () -> Unit, onWrite: (Long)
             }
         }
     }
-}
-
-@Composable
-private fun DeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        text = { Text(stringResource(R.string.delete_question)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete_confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }

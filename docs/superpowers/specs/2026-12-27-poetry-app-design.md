@@ -138,7 +138,7 @@ Portraits come from Wikimedia Commons (`tools/library/portraits.tsv` lists the f
 
 ## Look
 
-A book: paper and burgundy in the light theme, lamplight and amber in the dark one; titles and poems in the Literata typeface. Moving between screens takes 0.1 s.
+A book: paper and burgundy in the light theme, lamplight and amber in the dark one; titles and poems in the Literata typeface. Moving between screens takes 0.1 s; with the back gesture the page follows the finger.
 
 ## Approaches
 
