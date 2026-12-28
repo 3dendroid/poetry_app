@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - run: python3 -m pip install --break-system-packages pillow
       - name: Download one by one
         shell: python
         run: |
