@@ -126,3 +126,13 @@ def test_words_can_be_typed_on_a_russian_keyboard(raw, clean):
 def test_section_numbers_and_dates_are_dropped():
     raw = "I\nРаз\nXIV.\nМежду 21 и 26 августа 1894\nДва\n29 сентября 1830, Москва.\nПамяти 25 августа 1921"
     assert b.clean_text(raw) == "Раз\nДва\nПамяти 25 августа 1921"
+
+
+def test_titles_in_capitals():
+    cases = {
+        "А. БЛОКУ": "А. Блоку", "ROUGE ET BLEUE": "Rouge et bleue", "ЭЛЕГИЯ VII": "Элегия VII", "Я НА ДНЕ": "Я на дне",
+        "«ГОВОРИ О РАДОСТНОМ»": "«Говори о радостном»", "К Е.": "К Е.", "NN": "NN", "IV": "IV", "П.Э.": "П.Э.",
+        "ИММАНУ-ЭЛЬ": "Имману-Эль", "БЕЛЬТ\n \n 1": "Бельт 1", "Ода LVII": "Ода LVII", "Парус": "Парус",
+        "В АЛЬБОМ КНЯЖНЫ А. Д. АБАМЕЛЕК": "В альбом княжны А. Д. Абамелек",
+    }
+    assert {title: b.quiet_title(title) for title in cases} == cases

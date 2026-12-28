@@ -28,6 +28,27 @@ LOOKALIKE = str.maketrans("aceopxykiABCEHKMOPTXY", "асеорхукиАВСЕН
 CYRILLIC_WORD = re.compile(r"[А-Яа-яЁё]+")
 ONLY_LOOKALIKE = re.compile(r"[aceopxykABCEHKMOPTXY]+")
 MISPRINTS = {"npoxoдишь": "проходишь", "aвгуcma": "августа", "сиtи": "сити", "laquoГовори": "«Говори", "3ыбиным": "Зыбиным"}
+CAPITALS = re.compile(r"[IVXLC]+|NN")
+NAMES = {name.lower(): name for name in """
+    Абамелек Агриппы Амстердаме Аполлодора Беранже Блоку Бодлеру Божием Брюсову Бурцову Валерию Гейне Гете Гностика Диониса Жуан
+    Каблукову Каиновы Куликовом Лючинь Москвы Надеждина Офиеля Петербург Платоновичу Рильке Северянин Селе Тверской Ушаковой
+    Царском Эль Яхонтову""".split()}
+TITLES = {
+    '"РАСЕ": СТАТУЯ МИРА': '"Pace": статуя мира',
+    "9-Е ЯНВАРЯ": "9-е января",
+    "16. CAVEANT CONSULES2": "16. Caveant consules",
+    "EXIT COR ARDENS4": "Exit cor ardens",
+    "I\n \n РОЗА ОГНЯ": "I. Роза огня",
+    "IV\n \n РОЗА КРОВИ": "IV. Роза крови",
+    "LEONI AQUILA ALAS3": "Leoni aquila alas",
+    "ROSA CENTIFOLIA\n ТРИОЛЕТ": "Rosa centifolia. Триолет",
+    "SACRA FAMES3": "Sacra fames",
+    "SIGNUM ROSAE\n \n HUITAIN3": "Signum rosae. Huitain",
+    "ГЛАВА 8 (ПОЭМА `ХОРОШО!`)": "Глава 8 (поэма «Хорошо!»)",
+    'ИЗ "НА ПОЛЕ КУЛИКОВОМ"': 'Из "На поле Куликовом"',
+    "С. Д. П0НОМАРЕВОЙ": "С. Д. Пономаревой",
+    "ЭПИГРАММА NO.1": "Эпиграмма No.1",
+}
 CP1252 = str.maketrans({"\x84": "„", "\x94": "”", "\x97": "—"})
 # Words must be split the same way as in app.naizust.core.words
 WORD = re.compile(r"[^\W_](?:[^\W_]|[\u0300-\u036f])*(?:['’ʼ`](?:[^\W_]|[\u0300-\u036f])+)*")
@@ -91,9 +112,27 @@ def split_prose(line):
     return re.split(r"(?<=[.!?…])\s+(?=[А-ЯЁ])", line) if len(line) > PROSE_LINE else [line]
 
 
+def quiet_title(title):
+    """Titles typed in capitals: «А. БЛОКУ» becomes «А. Блоку». Roman numbers and initials stay as they are."""
+    if title in TITLES:
+        return TITLES[title]
+    words = re.findall(r"[^\W\d_]{2,}", title)
+    if not words or not title.isupper() or all(CAPITALS.fullmatch(w) for w in words):
+        return title
+
+    def quiet(match):
+        word = match[0]
+        if CAPITALS.fullmatch(word) or title[match.end():match.end() + 1] == "." and len(word) == 1:
+            return word
+        return NAMES.get(word.lower(), word.lower())
+
+    title = re.sub(r"[^\W\d_]+", quiet, " ".join(title.split()))
+    return re.sub(r"[^\W\d_]", lambda m: m[0].upper(), title, count=1)
+
+
 def title_of(name, body):
     if LETTER.search(name):
-        return name
+        return quiet_title(name)
     return re.sub(r"[\W_]+$", "", body.split("\n")[0]) + "…"
 
 
