@@ -1,5 +1,6 @@
 package app.naizust.poems
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
@@ -123,7 +124,15 @@ interface PoemsDao {
     suspend fun deleteAttempt(id: Long)
 }
 
-@Database(entities = [PoemRow::class, LineRow::class, AttemptRow::class], version = 1)
+@Database(
+    entities = [
+        PoemRow::class, LineRow::class, AttemptRow::class,
+        FavoriteRow::class, CollectionRow::class, CollectionPoemRow::class,
+    ],
+    version = 2,
+    autoMigrations = [AutoMigration(1, 2)],
+)
 abstract class PoemsDatabase : RoomDatabase() {
     abstract fun poems(): PoemsDao
+    abstract fun collections(): CollectionsDao
 }

@@ -10,6 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -23,6 +26,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.naizust.library.LibraryRepository
 import app.naizust.library.openLibrary
+import app.naizust.poems.CollectionsRepository
 import app.naizust.poems.PoemsDatabase
 import app.naizust.poems.PoemsRepository
 import app.naizust.ui.NaizustApp
@@ -49,12 +53,14 @@ class EndToEndTest {
         val db = Room.databaseBuilder(context, PoemsDatabase::class.java, "naizust.db").build()
         return AppContainer(
             PoemsRepository(db, Clock.systemDefaultZone()),
+            CollectionsRepository(db),
             LibraryRepository { openLibrary(context) },
             Clock.systemDefaultZone(),
         )
     }
 
-    private fun see(text: String) = compose.waitUntilAtLeastOneExists(hasText(text), 10_000)
+    private fun see(text: String, substring: Boolean = false) =
+        compose.waitUntilAtLeastOneExists(hasText(text, substring), 10_000)
     private fun tap(text: String) { see(text); compose.onNodeWithText(text).performClick() }
     private fun back() = compose.onNodeWithContentDescription("Назад").performClick()
 
@@ -170,5 +176,56 @@ class EndToEndTest {
 
         launch++
         see("выучено · сегодня")
+    }
+
+    @Test
+    fun `favorite author and collections`() {
+        start()
+        tap("Из библиотеки")
+        tap("Иннокентий Анненский")
+        compose.onNodeWithContentDescription("Добавить в избранное").performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Убрать из избранного"), 5_000)
+        tap("Ego")
+        tap("В коллекцию")
+        see("Новая коллекция")
+        compose.onNodeWithText("Сохранить").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextReplacement("О себе")
+        tap("Сохранить")
+        see("О себе")
+        compose.onNodeWithText("О себе").assertIsOn()
+        tap("Новая коллекция")
+        see("Название")
+        compose.onNode(hasSetTextAction()).performTextReplacement("о себе")
+        see("Такая коллекция уже есть")
+        compose.onNodeWithText("Сохранить").assertIsNotEnabled()
+        tap("Отмена")
+        tap("Готово")
+        back()
+        see("Стихотворений", substring = true)
+        back()
+        see("Избранные")
+
+        launch++
+        tap("Коллекции")
+        see("1 стихотворение")
+        tap("О себе")
+        tap("Ego")
+        see("Учить")
+        back()
+        see("Иннокентий Анненский")
+        compose.onNodeWithContentDescription("Меню").performClick()
+        tap("Переименовать")
+        see("Название")
+        compose.onNode(hasSetTextAction()).performTextReplacement("Обо мне")
+        tap("Сохранить")
+        see("Обо мне")
+        compose.onNodeWithContentDescription("Меню").performClick()
+        tap("Удалить коллекцию")
+        tap("Да, удалить")
+        see("Здесь можно собрать", substring = true)
+        tap("Библиотека")
+        see("Избранные")
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        see("Здесь появятся стихи", substring = true)
     }
 }

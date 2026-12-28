@@ -37,6 +37,7 @@ class HomeScreenTest {
             onOpen = { events += "open $it" },
             onAddFromLibrary = { events += "library" },
             onAddOwn = { events += "own" },
+            onCollections = { events += "collections" },
             onSave = { events += "save" },
             onLoad = { events += "load" },
             onSettings = { events += "settings" },

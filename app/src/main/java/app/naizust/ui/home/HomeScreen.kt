@@ -1,7 +1,6 @@
 package app.naizust.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,11 +13,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -28,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +36,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.poems.PoemSummary
+import app.naizust.ui.Menu
+import app.naizust.ui.MoreMenu
 import app.naizust.ui.Portrait
 import app.naizust.ui.SecondaryButton
 import app.naizust.ui.Tabs
@@ -58,6 +55,7 @@ fun HomeScreen(
     onOpen: (Long) -> Unit,
     onAddFromLibrary: () -> Unit,
     onAddOwn: () -> Unit,
+    onCollections: () -> Unit,
     onSave: () -> Unit,
     onLoad: () -> Unit,
     onSettings: () -> Unit,
@@ -76,10 +74,17 @@ fun HomeScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopBar(stringResource(R.string.home_title)) { MoreMenu(onSave, onLoad, onSettings, onAbout) }
+            TopBar(stringResource(R.string.home_title)) {
+                MoreMenu(
+                    R.string.backup_save to onSave,
+                    R.string.backup_load to onLoad,
+                    R.string.settings_title to onSettings,
+                    R.string.about_title to onAbout,
+                )
+            }
         },
         floatingActionButton = { if (!poems.isNullOrEmpty()) AddMenu(onAddFromLibrary, onAddOwn) },
-        bottomBar = { Tabs(onLibrary = onAddFromLibrary) },
+        bottomBar = { Tabs(onHome = null, onCollections = onCollections, onLibrary = onAddFromLibrary) },
     ) { padding ->
         when {
             poems == null -> Unit
@@ -163,32 +168,6 @@ private fun AddMenu(onAddFromLibrary: () -> Unit, onAddOwn: () -> Unit) {
         R.string.add_from_library to onAddFromLibrary,
         R.string.add_own to onAddOwn,
     )
-}
-
-@Composable
-private fun MoreMenu(onSave: () -> Unit, onLoad: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit) {
-    Menu(
-        button = { open ->
-            IconButton(onClick = open) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.menu)) }
-        },
-        R.string.backup_save to onSave,
-        R.string.backup_load to onLoad,
-        R.string.settings_title to onSettings,
-        R.string.about_title to onAbout,
-    )
-}
-
-@Composable
-private fun Menu(button: @Composable (open: () -> Unit) -> Unit, vararg items: Pair<Int, () -> Unit>) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        button { open = true }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            items.forEach { (title, action) ->
-                DropdownMenuItem(text = { Text(stringResource(title)) }, onClick = { open = false; action() })
-            }
-        }
-    }
 }
 
 @Composable

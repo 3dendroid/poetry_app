@@ -9,6 +9,7 @@ import app.naizust.core.words
 import app.naizust.library.LibraryAuthor
 import app.naizust.library.LibraryItem
 import app.naizust.library.LibraryRepository
+import app.naizust.poems.CollectionsRepository
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -18,8 +19,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 sealed interface LibraryContent {
     data object Loading : LibraryContent
@@ -31,7 +34,14 @@ sealed interface LibraryContent {
 private const val PAUSE_MS = 250L
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-class LibraryViewModel(private val library: LibraryRepository, private val saved: SavedStateHandle) : ViewModel() {
+class LibraryViewModel(
+    private val library: LibraryRepository,
+    collections: CollectionsRepository,
+    private val saved: SavedStateHandle,
+) : ViewModel() {
+    val favorites: StateFlow<Set<String>> =
+        collections.favorites().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     val query: StateFlow<String> = saved.getStateFlow("query", "")
     private val attempts = MutableStateFlow(0)
 
@@ -61,12 +71,21 @@ private fun LibraryAuthor.matches(query: String): Boolean {
     return searchForm(query).split(' ').all { part -> name.any { it.startsWith(part) } }
 }
 
-class AuthorViewModel(library: LibraryRepository, author: String) : ViewModel() {
+class AuthorViewModel(
+    library: LibraryRepository,
+    private val collections: CollectionsRepository,
+    private val name: String,
+) : ViewModel() {
+    val favorite: StateFlow<Boolean> =
+        collections.favorites().map { name in it }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setFavorite(favorite: Boolean) { viewModelScope.launch { collections.setFavorite(name, favorite) } }
+
     val poems: StateFlow<List<LibraryItem>> =
-        flow { emit(library.byAuthor(author)) }
+        flow { emit(library.byAuthor(name)) }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     val author: StateFlow<LibraryAuthor?> =
-        flow { emit(library.authors().find { it.name == author }) }
+        flow { emit(library.authors().find { it.name == name }) }
             .stateIn(viewModelScope, SharingStarted.Lazily, null)
 }

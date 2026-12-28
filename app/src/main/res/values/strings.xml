@@ -21,6 +21,22 @@
 
     <string name="author_poems">Стихотворений: %1$d</string>
 
+    <string name="collections_title">Коллекции</string>
+    <string name="collections_empty">Здесь можно собрать стихи по темам: о зиме, о любви или те, что хочется выучить</string>
+    <string name="collection_create">Создать</string>
+    <string name="collection_new">Новая коллекция</string>
+    <string name="collection_taken">Такая коллекция уже есть</string>
+    <string name="collection_rename">Переименовать</string>
+    <string name="collection_delete">Удалить коллекцию</string>
+    <string name="collection_delete_question">Удалить коллекцию?</string>
+    <string name="collection_delete_explanation">Стихи и прогресс останутся</string>
+    <string name="collection_empty">Здесь пока пусто. Откройте любое стихотворение и нажмите «В коллекцию»</string>
+    <string name="to_collection">В коллекцию</string>
+    <string name="authors_favorite">Избранные</string>
+    <string name="authors_all">Все авторы</string>
+    <string name="favorite_add">Добавить в избранное</string>
+    <string name="favorite_remove">Убрать из избранного</string>
+
     <string name="learn">Учить</string>
     <string name="write">Записать по памяти</string>
     <string name="edit">Изменить</string>
@@ -99,6 +115,12 @@
         <item quantity="few">%1$d года назад</item>
         <item quantity="many">%1$d лет назад</item>
         <item quantity="other">%1$d года назад</item>
+    </plurals>
+    <plurals name="poems">
+        <item quantity="one">%1$d стихотворение</item>
+        <item quantity="few">%1$d стихотворения</item>
+        <item quantity="many">%1$d стихотворений</item>
+        <item quantity="other">%1$d стихотворения</item>
     </plurals>
     <plurals name="lines">
         <item quantity="one">%1$d строка</item>

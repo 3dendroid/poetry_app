@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -25,21 +26,28 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.naizust.R
+import app.naizust.poems.PoemCollection
 import app.naizust.ui.PoemText
 import app.naizust.ui.Question
 import app.naizust.ui.SecondaryButton
 import app.naizust.ui.TopBar
+import app.naizust.ui.collections.CollectionPicker
 
 @Composable
 fun ReadingScreen(
     state: ReadingState?,
+    collections: List<PoemCollection>?,
+    chosen: Set<Long>,
     onLearn: () -> Unit,
     onWrite: (Long) -> Unit,
     onEdit: (Long) -> Unit,
     onDelete: () -> Unit,
+    onCollect: (Long, Boolean) -> Unit,
+    onCollectInNew: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopBar("", onBack) {
@@ -50,7 +58,10 @@ fun ReadingScreen(
         },
         bottomBar = { if (state != null) MainButton(state, onLearn, onWrite) },
     ) { padding ->
-        if (state != null) PoemPage(state, Modifier.padding(padding))
+        if (state != null) PoemPage(state, onPick = { picking = true }, Modifier.padding(padding))
+    }
+    if (picking && collections != null) {
+        CollectionPicker(collections, chosen, onCollect, onCollectInNew, onDismiss = { picking = false })
     }
     if (asking) {
         Question(
@@ -64,7 +75,7 @@ fun ReadingScreen(
 }
 
 @Composable
-private fun PoemPage(state: ReadingState, modifier: Modifier) {
+private fun PoemPage(state: ReadingState, onPick: () -> Unit, modifier: Modifier) {
     SelectionContainer(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
             Text(state.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
@@ -77,7 +88,8 @@ private fun PoemPage(state: ReadingState, modifier: Modifier) {
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            Text(state.text, style = PoemText, modifier = Modifier.padding(vertical = 24.dp))
+            DisableSelection { SecondaryButton(R.string.to_collection, onPick, Modifier.padding(top = 8.dp)) }
+            Text(state.text, style = PoemText, modifier = Modifier.padding(top = 16.dp, bottom = 24.dp))
         }
     }
 }

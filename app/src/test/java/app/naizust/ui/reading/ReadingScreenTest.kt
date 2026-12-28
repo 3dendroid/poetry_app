@@ -16,6 +16,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.naizust.library.LibraryRepository
 import app.naizust.library.openLibrary
+import app.naizust.poems.CollectionsRepository
 import app.naizust.poems.NewPoem
 import app.naizust.poems.PoemsDatabase
 import app.naizust.poems.PoemsRepository
@@ -43,10 +44,16 @@ class ReadingScreenTest {
     fun close() = db.close()
 
     private fun show(libraryId: String? = null, myId: Long? = null) {
-        val vm = ReadingViewModel(poems, library, libraryId, myId)
+        val vm = ReadingViewModel(poems, CollectionsRepository(db), library, libraryId, myId)
         compose.setContent {
             val state by vm.state.collectAsState()
-            ReadingScreen(state, onLearn = vm::learn, onWrite = {}, onEdit = {}, onDelete = vm::delete, onBack = {})
+            val collections by vm.allCollections.collectAsState()
+            val chosen by vm.chosenCollections.collectAsState()
+            ReadingScreen(
+                state, collections, chosen,
+                onLearn = vm::learn, onWrite = {}, onEdit = {}, onDelete = vm::delete,
+                onCollect = vm::collect, onCollectInNew = vm::collectInNew, onBack = {},
+            )
         }
     }
 

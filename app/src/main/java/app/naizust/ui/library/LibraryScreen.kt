@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -53,16 +55,18 @@ private const val PORTRAIT_RATIO = 3f / 4
 fun LibraryScreen(
     query: String,
     content: LibraryContent,
+    favorites: Set<String>,
     onQuery: (String) -> Unit,
     onRetry: () -> Unit,
     onAuthor: (String) -> Unit,
     onPoem: (String) -> Unit,
     onAddOwn: () -> Unit,
     onHome: () -> Unit,
+    onCollections: () -> Unit,
 ) {
     Scaffold(
         topBar = { TopBar(stringResource(R.string.library_title)) },
-        bottomBar = { Tabs(onHome = onHome) },
+        bottomBar = { Tabs(onHome = onHome, onCollections = onCollections, onLibrary = null) },
     ) { padding ->
         Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize().imePadding()) {
             SearchField(query, onQuery)
@@ -70,7 +74,7 @@ fun LibraryScreen(
                 LibraryContent.Loading -> Unit
                 LibraryContent.Failed ->
                     Message(stringResource(R.string.library_failed), stringResource(R.string.retry), onRetry)
-                is LibraryContent.Authors -> AuthorTiles(content.authors, onAuthor)
+                is LibraryContent.Authors -> AuthorTiles(content.authors, favorites, onAuthor)
                 is LibraryContent.Found ->
                     if (content.authors.isEmpty() && content.items.isEmpty()) {
                         Message(stringResource(R.string.library_nothing), stringResource(R.string.add_own), onAddOwn)
@@ -103,15 +107,25 @@ private fun SearchField(query: String, onQuery: (String) -> Unit) {
 }
 
 @Composable
-private fun AuthorTiles(authors: List<LibraryAuthor>, onAuthor: (String) -> Unit) {
+private fun AuthorTiles(authors: List<LibraryAuthor>, favorites: Set<String>, onAuthor: (String) -> Unit) {
     LazyVerticalGrid(
         GridCells.Adaptive(104.dp),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        val chosen = authors.filter { it.name in favorites }
+        if (chosen.isNotEmpty()) {
+            header(R.string.authors_favorite)
+            items(chosen) { AuthorTile(it, onAuthor) }
+            header(R.string.authors_all)
+        }
         items(authors) { AuthorTile(it, onAuthor) }
     }
+}
+
+private fun LazyGridScope.header(title: Int) = item(span = { GridItemSpan(maxLineSpan) }) {
+    Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable
@@ -181,12 +195,31 @@ private fun Message(text: String, action: String, onAction: () -> Unit) {
 }
 
 @Composable
-fun AuthorScreen(name: String, author: LibraryAuthor?, poems: List<LibraryItem>, onPoem: (String) -> Unit, onBack: () -> Unit) {
-    Scaffold(topBar = { TopBar("", onBack) }) { padding ->
+fun AuthorScreen(
+    name: String,
+    author: LibraryAuthor?,
+    poems: List<LibraryItem>,
+    favorite: Boolean,
+    onFavorite: (Boolean) -> Unit,
+    onPoem: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    Scaffold(topBar = { TopBar("", onBack) { Heart(favorite, onFavorite) } }) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
             item { AuthorHeader(name, author) }
             items(poems) { PoemRow(it, showAuthor = false, onPoem) }
         }
+    }
+}
+
+@Composable
+private fun Heart(favorite: Boolean, onFavorite: (Boolean) -> Unit) {
+    IconButton(onClick = { onFavorite(!favorite) }) {
+        Icon(
+            painterResource(if (favorite) R.drawable.ic_favorite_on else R.drawable.ic_favorite_off),
+            stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add),
+            tint = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 

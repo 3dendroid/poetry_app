@@ -2,16 +2,20 @@ package app.naizust.ui.library
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
+import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.naizust.library.LibraryRepository
 import app.naizust.library.openLibrary
+import app.naizust.poems.CollectionsRepository
+import app.naizust.poems.PoemsDatabase
 import app.naizust.ui.MainDispatcherRule
 import java.io.IOException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,13 +26,18 @@ class LibraryViewModelTest {
     val main = MainDispatcherRule()
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val db = Room.inMemoryDatabaseBuilder(context, PoemsDatabase::class.java).build()
     private var full = false
     private val vm by lazy {
         LibraryViewModel(
             LibraryRepository { if (full) throw IOException("no space") else openLibrary(context) },
+            CollectionsRepository(db),
             SavedStateHandle(),
         )
     }
+
+    @After
+    fun close() = db.close()
 
     private suspend fun found(query: String) =
         vm.content.first { it is LibraryContent.Found && it.query == query } as LibraryContent.Found

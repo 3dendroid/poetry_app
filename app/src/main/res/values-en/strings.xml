@@ -16,6 +16,21 @@
     <string name="library_failed">The library could not be opened. The phone may be low on space</string>
     <string name="retry">Try again</string>
     <string name="author_poems">Poems: %1$d</string>
+    <string name="collections_title">Collections</string>
+    <string name="collections_empty">Gather poems by theme: about winter, about love, or the ones you would like to learn</string>
+    <string name="collection_create">Create</string>
+    <string name="collection_new">New collection</string>
+    <string name="collection_taken">This collection already exists</string>
+    <string name="collection_rename">Rename</string>
+    <string name="collection_delete">Delete the collection</string>
+    <string name="collection_delete_question">Delete the collection?</string>
+    <string name="collection_delete_explanation">The poems and your progress will stay</string>
+    <string name="collection_empty">Nothing here yet. Open any poem and tap “Add to collection”</string>
+    <string name="to_collection">Add to collection</string>
+    <string name="authors_favorite">Favourites</string>
+    <string name="authors_all">All authors</string>
+    <string name="favorite_add">Add to favourites</string>
+    <string name="favorite_remove">Remove from favourites</string>
     <string name="learn">Learn</string>
     <string name="write">Write from memory</string>
     <string name="edit">Edit</string>
@@ -82,6 +97,10 @@
     <plurals name="years_ago">
         <item quantity="one">%1$d year ago</item>
         <item quantity="other">%1$d years ago</item>
+    </plurals>
+    <plurals name="poems">
+        <item quantity="one">%1$d poem</item>
+        <item quantity="other">%1$d poems</item>
     </plurals>
     <plurals name="lines">
         <item quantity="one">%1$d line</item>

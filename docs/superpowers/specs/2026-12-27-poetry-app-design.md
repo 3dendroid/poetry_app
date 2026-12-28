@@ -45,7 +45,7 @@ My poems                                  ⋮
      [My poems]              Library
 ```
 
-- The two main screens, "My poems" and "Library", are tabs of a bar at the bottom.
+- The three main screens, "My poems", "Collections" and "Library", are tabs of a bar at the bottom.
 
 - Poems that have not been written for the longest time come first. Those never written come before all others, by date added. **[my call]**
 - The "Add" button is always visible over the list and offers two options: from the library or your own text.
@@ -54,15 +54,21 @@ My poems                                  ⋮
 
 ### 2. Library
 
-- With no query: tiles of authors by surname, with a portrait and years of life; an author opens a page with their poems by title. Initials replace a missing portrait.
+- With no query: tiles of authors by surname, with a portrait and years of life; an author opens a page with their poems by title. Initials replace a missing portrait. The heart on the author's page makes the author a favourite; favourites are shown above all authors.
 - One search field: author and title. Texts are searched only when titles and authors give nothing, so that a poem can still be found by its first line. Case and «ё/е» do not matter; the last word is matched by its beginning.
 - If a poem has no title, its first line with an ellipsis is shown instead.
 - A result opens the reading screen with a "Learn" button. If the poem is already in the list, the button is "Write from memory".
 
 ### 3. Reading
 
-- Full text, author, title, and year if known.
+- Full text, author, title, and year if known. "Add to collection" opens the list of collections with check boxes; a new one can be created there.
 - For poems in your list: "Write from memory", "Delete", and for your own texts also "Edit".
+
+### Collections
+
+- A collection has a unique name and any poems, from the library or your own; a poem can be in several. Taking a library poem into "My poems" or out of it does not change collections; deleting your own text removes it from them.
+- A collection can be renamed and deleted; the poems and progress stay.
+- Favourites and collections are saved to the file too. Loading joins collections with the same name; files from before collections still load.
 
 ### 4. Writing from memory
 
@@ -128,7 +134,7 @@ The database is built by a separate repeatable script:
 2. Merge «Апполон Григорьев» into «Аполлон Григорьев».
 3. Remove duplicates: about 365 texts with the same author and beginning.
 4. Remove lines without letters ("* * *", numbers), footnote numbers in square brackets, and control characters. Review texts shorter than 4 lines (about 40) by hand.
-5. 464 texts have no title: use the first line.
+5. 464 texts have no title: use the first line. Titles typed in capitals become ordinary ones, with names, Roman numbers and initials kept.
 
 Known limitations: the source has lost the division into stanzas; "Eugene Onegin" and the "By the curved seashore" excerpt are missing and can be added by hand; the texts may contain mistakes.
 

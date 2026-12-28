@@ -24,18 +24,28 @@ data class BackupPoem(
     val cleanLines: List<Int>,
 )
 
+/** Exactly one of [libraryId] and [own], the place of an own poem in [BackupFile.poems], is set. */
+@Serializable
+data class BackupRef(val libraryId: String? = null, val own: Int? = null, val title: String, val author: String)
+
+@Serializable
+data class BackupCollection(val name: String, val poems: List<BackupRef>)
+
+/** Files saved before collections appeared have only poems. */
 @Serializable
 data class BackupFile(
     @OptIn(ExperimentalSerializationApi::class) @EncodeDefault val format: Int = FORMAT,
     val poems: List<BackupPoem>,
+    val favoriteAuthors: List<String> = emptyList(),
+    val collections: List<BackupCollection> = emptyList(),
 )
 
 class BadBackupException(cause: Throwable? = null) : Exception("Not a file with saved poems", cause)
 
-internal fun encodeBackup(poems: List<BackupPoem>): String = Json.encodeToString(BackupFile(poems = poems))
+internal fun encodeBackup(file: BackupFile): String = Json.encodeToString(file)
 
 /** Validates the whole file before anything reaches the database. */
-internal fun decodeBackup(json: String): List<BackupPoem> {
+internal fun decodeBackup(json: String): BackupFile {
     val file = try {
         Json.decodeFromString<BackupFile>(json)
     } catch (e: SerializationException) {
@@ -44,9 +54,12 @@ internal fun decodeBackup(json: String): List<BackupPoem> {
     val valid = file.format == FORMAT && file.poems.all { poem ->
         val lines = writingLines(poem.text).indices
         !lines.isEmpty() && poem.cleanLines.all { it in lines }
+    } && file.collections.all { collection ->
+        collection.name.isNotBlank() &&
+            collection.poems.all { if (it.own == null) it.libraryId != null else it.libraryId == null && it.own in file.poems.indices }
     }
     if (!valid) throw BadBackupException()
-    return file.poems.map { it.copy(text = it.text.withoutInvisible()) }
+    return file.copy(poems = file.poems.map { it.copy(text = it.text.withoutInvisible()) })
 }
 
 /** Identity of a poem: a library poem by its id, an own one by its content. */

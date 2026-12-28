@@ -44,6 +44,7 @@ data class Poem(
 
 class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
     private val dao = db.poems()
+    private val collections = db.collections()
 
     fun list(): Flow<List<PoemSummary>> = dao.summaries().map { rows ->
         rows.map {
@@ -102,24 +103,56 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
         else dao.saveAttempt(attempt.copy(current = line + 1, currentDirty = false))
     }
 
-    suspend fun exportJson(): String = encodeBackup(
-        dao.all().map { row ->
+    suspend fun exportJson(): String = db.withTransaction {
+        val rows = dao.all()
+        val poems = rows.map { row ->
             val clean = row.toPoem().lines.withIndex().filter { it.value.clean }.map { it.index }
             with(row.poem) { BackupPoem(libraryId, title, author, year, text, addedAt, lastAcceptedAt, clean) }
-        },
-    )
+        }
+        val places = rows.withIndex().associate { (i, row) -> row.poem.id to i }
+        val collected = collections.allPoems().groupBy { it.collectionId }
+        encodeBackup(
+            BackupFile(
+                poems = poems,
+                favoriteAuthors = collections.allFavorites(),
+                collections = collections.allCollections().map { collection ->
+                    BackupCollection(
+                        collection.name,
+                        collected[collection.id].orEmpty().map { BackupRef(it.libraryId, places[it.poemId], it.title, it.author) },
+                    )
+                },
+            ),
+        )
+    }
 
-    /** Adds the poems that are not there yet and returns their number. Existing ones are left alone. */
+    /**
+     * Adds what is not there yet and returns the number of new poems. Existing poems are left alone,
+     * collections with the same name are joined.
+     */
     suspend fun importJson(json: String): Int {
-        val poems = decodeBackup(json)
+        val file = decodeBackup(json)
         return db.withTransaction {
-            val known = dao.all().mapTo(mutableSetOf()) { with(it.poem) { sameness(libraryId, author, title, text) } }
-            poems.filter { known.add(sameness(it.libraryId, it.author, it.title, it.text)) }.onEach { poem ->
-                val lines = writingLines(poem.text).mapIndexed { i, text -> LineState(text, i in poem.cleanLines) }
-                with(poem) {
-                    insert(PoemRow(0, libraryId, title, author, year, text, addedAt, lastAcceptedAt), lines)
+            val known = dao.all().associateTo(mutableMapOf()) {
+                with(it.poem) { sameness(libraryId, author, title, text) to id }
+            }
+            var added = 0
+            val ids = file.poems.map { poem ->
+                known.getOrPut(sameness(poem.libraryId, poem.author, poem.title, poem.text)) {
+                    added++
+                    val lines = writingLines(poem.text).mapIndexed { i, text -> LineState(text, i in poem.cleanLines) }
+                    with(poem) {
+                        insert(PoemRow(0, libraryId, title, author, year, text, addedAt, lastAcceptedAt), lines)
+                    }
                 }
-            }.size
+            }
+            file.favoriteAuthors.forEach { collections.addFavorite(FavoriteRow(it)) }
+            file.collections.forEach { collection ->
+                val id = collections.idByName(collection.name) ?: collections.insert(CollectionRow(name = collection.name))
+                collection.poems.forEach {
+                    collections.addPoem(CollectionPoemRow(0, id, it.libraryId, it.own?.let(ids::get), it.title, it.author))
+                }
+            }
+            added
         }
     }
 

@@ -31,6 +31,9 @@ import androidx.navigation.toRoute
 import app.naizust.AppContainer
 import app.naizust.Settings
 import app.naizust.ui.about.AboutScreen
+import app.naizust.ui.collections.CollectionScreen
+import app.naizust.ui.collections.CollectionsScreen
+import app.naizust.ui.collections.CollectionsViewModel
 import app.naizust.ui.edit.EditScreen
 import app.naizust.ui.edit.EditViewModel
 import app.naizust.ui.home.HomeScreen
@@ -49,6 +52,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object Home
 @Serializable data object Library
+@Serializable data object Collections
+@Serializable data class Collection(val id: Long)
 @Serializable data class Author(val name: String)
 @Serializable data class LibraryPoem(val id: String)
 @Serializable data class MyPoem(val id: Long)
@@ -70,6 +75,9 @@ private fun NavController.back() { if (settled) popBackStack() }
 
 private fun NavController.open(route: Any) { if (settled) navigate(route) }
 
+/** Tabs replace each other, so that back always leads to the first one. */
+private fun NavController.openTab(route: Any) { if (settled) navigate(route) { popUpTo<Home>() } }
+
 @Composable
 fun NaizustApp(container: AppContainer) {
     val nav = rememberNavController()
@@ -86,12 +94,15 @@ fun NaizustApp(container: AppContainer) {
     ) {
         composable<Home> { HomeRoute(container, nav) }
         composable<Library> { LibraryRoute(container, nav) }
+        composable<Collections> { CollectionsRoute(container, nav) }
+        composable<Collection> { CollectionRoute(container, nav, it.toRoute<Collection>().id) }
         composable<Author> { entry ->
             val author = entry.toRoute<Author>().name
-            val vm = viewModel { AuthorViewModel(container.library, author) }
+            val vm = viewModel { AuthorViewModel(container.library, container.collections, author) }
             val poems by vm.poems.collectAsStateWithLifecycle()
             val details by vm.author.collectAsStateWithLifecycle()
-            AuthorScreen(author, details, poems, onPoem = { nav.open(LibraryPoem(it)) }, onBack = nav::back)
+            val favorite by vm.favorite.collectAsStateWithLifecycle()
+            AuthorScreen(author, details, poems, favorite, vm::setFavorite, onPoem = { nav.open(LibraryPoem(it)) }, onBack = nav::back)
         }
         composable<LibraryPoem> { ReadingRoute(container, nav, libraryId = it.toRoute<LibraryPoem>().id, myId = null) }
         composable<MyPoem> { ReadingRoute(container, nav, libraryId = null, myId = it.toRoute<MyPoem>().id) }
@@ -127,6 +138,7 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
         onOpen = { nav.open(MyPoem(it)) },
         onAddFromLibrary = { nav.open(Library) },
         onAddOwn = { nav.open(Edit()) },
+        onCollections = { nav.openTab(Collections) },
         onSave = { save.launch("naizust-${LocalDate.now(container.clock)}.json") },
         onLoad = { load.launch(arrayOf("*/*")) },
         onSettings = { nav.open(Preferences) },
@@ -152,25 +164,61 @@ private fun SettingsRoute(nav: NavController) {
 
 @Composable
 private fun LibraryRoute(container: AppContainer, nav: NavController) {
-    val vm = viewModel { LibraryViewModel(container.library, createSavedStateHandle()) }
+    val vm = viewModel { LibraryViewModel(container.library, container.collections, createSavedStateHandle()) }
     val query by vm.query.collectAsStateWithLifecycle()
     val content by vm.content.collectAsStateWithLifecycle()
+    val favorites by vm.favorites.collectAsStateWithLifecycle()
     LibraryScreen(
         query = query,
         content = content,
+        favorites = favorites,
         onQuery = vm::onQuery,
         onRetry = vm::retry,
         onAuthor = { nav.open(Author(it)) },
         onPoem = { nav.open(LibraryPoem(it)) },
         onAddOwn = { nav.open(Edit()) },
         onHome = nav::back,
+        onCollections = { nav.openTab(Collections) },
+    )
+}
+
+@Composable
+private fun CollectionsRoute(container: AppContainer, nav: NavController) {
+    val vm = viewModel { CollectionsViewModel(container.collections) }
+    val collections by vm.collections.collectAsStateWithLifecycle()
+    CollectionsScreen(
+        collections,
+        onOpen = { nav.open(Collection(it)) },
+        onCreate = vm::create,
+        onHome = nav::back,
+        onLibrary = { nav.openTab(Library) },
+    )
+}
+
+@Composable
+private fun CollectionRoute(container: AppContainer, nav: NavController, id: Long) {
+    val vm = viewModel { CollectionsViewModel(container.collections, id) }
+    val collections by vm.collections.collectAsStateWithLifecycle()
+    val poems by vm.poems.collectAsStateWithLifecycle()
+    val deleted = collections?.none { it.id == id } == true
+    LaunchedEffect(deleted) { if (deleted) nav.popBackStack() }
+    CollectionScreen(
+        id,
+        collections,
+        poems,
+        onPoem = { poem -> nav.open(poem.libraryId?.let(::LibraryPoem) ?: MyPoem(poem.poemId!!)) },
+        onRename = vm::rename,
+        onDelete = vm::delete,
+        onBack = nav::back,
     )
 }
 
 @Composable
 private fun ReadingRoute(container: AppContainer, nav: NavController, libraryId: String?, myId: Long?) {
-    val vm = viewModel { ReadingViewModel(container.poems, container.library, libraryId, myId) }
+    val vm = viewModel { ReadingViewModel(container.poems, container.collections, container.library, libraryId, myId) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val collections by vm.allCollections.collectAsStateWithLifecycle()
+    val chosen by vm.chosenCollections.collectAsStateWithLifecycle()
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(state) {
         if (state != null) shown = true
@@ -178,10 +226,14 @@ private fun ReadingRoute(container: AppContainer, nav: NavController, libraryId:
     }
     ReadingScreen(
         state = state,
+        collections = collections,
+        chosen = chosen,
         onLearn = vm::learn,
         onWrite = { nav.open(Writing(it)) },
         onEdit = { nav.open(Edit(it)) },
         onDelete = vm::delete,
+        onCollect = vm::collect,
+        onCollectInNew = vm::collectInNew,
         onBack = nav::back,
     )
 }

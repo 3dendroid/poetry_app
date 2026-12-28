@@ -15,6 +15,9 @@ fun linesOf(clean: Int, total: Int): String = pluralStringResource(R.plurals.lin
 fun lineCount(n: Int): String = pluralStringResource(R.plurals.lines, n, n)
 
 @Composable
+fun poemCount(n: Int): String = count(R.plurals.poems, n)
+
+@Composable
 fun ago(then: Instant, now: Instant, zone: ZoneId): String {
     val days = ChronoUnit.DAYS.between(then.atZone(zone).toLocalDate(), now.atZone(zone).toLocalDate()).toInt()
     return when {

@@ -23,12 +23,14 @@ class LibraryScreenTest {
         LibraryScreen(
             query = "",
             content = content,
+            favorites = emptySet(),
             onQuery = {},
             onRetry = { events += "retry" },
             onAuthor = { events += it },
             onPoem = { events += it },
             onAddOwn = { events += "own" },
             onHome = { events += "home" },
+            onCollections = { events += "collections" },
         )
     }
 
