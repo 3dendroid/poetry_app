@@ -12,7 +12,7 @@
     <string name="library_search">Author or poem</string>
     <string name="library_clear">Clear</string>
     <string name="library_nothing">Nothing found. You can add your own text</string>
-    <string name="library_limited">Only %1$d results shown. Try a longer query</string>
+    <string name="library_limited">Showing the first %1$d. Try a longer query</string>
     <string name="library_failed">The library could not be opened. The phone may be low on space</string>
     <string name="retry">Try again</string>
     <string name="author_poems">Poems: %1$d</string>
