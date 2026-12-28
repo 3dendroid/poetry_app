@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,10 +21,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.ui.PoemText
 import app.naizust.ui.Question
+import app.naizust.ui.SecondaryButton
 import app.naizust.ui.TopBar
 
 @Composable
@@ -42,8 +44,8 @@ fun ReadingScreen(
         topBar = {
             TopBar("", onBack) {
                 val id = state?.myId ?: return@TopBar
-                if (state.own) TextButton(onClick = { onEdit(id) }) { Text(stringResource(R.string.edit)) }
-                TextButton(onClick = { asking = true }) { Text(stringResource(R.string.delete)) }
+                if (state.own) SecondaryButton(R.string.edit, { onEdit(id) }, Modifier.padding(end = 8.dp))
+                SecondaryButton(R.string.delete, { asking = true }, Modifier.padding(end = 8.dp), MaterialTheme.colorScheme.error)
             }
         },
         bottomBar = { if (state != null) MainButton(state, onLearn, onWrite) },
@@ -65,7 +67,7 @@ fun ReadingScreen(
 private fun PoemPage(state: ReadingState, modifier: Modifier) {
     SelectionContainer(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-            Text(state.title, style = MaterialTheme.typography.headlineSmall)
+            Text(state.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             val signature = listOfNotNull(state.author.ifEmpty { null }, state.year).joinToString(", ")
             if (signature.isNotEmpty()) {
                 Text(

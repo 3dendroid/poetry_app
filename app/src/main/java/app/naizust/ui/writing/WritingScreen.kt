@@ -20,11 +20,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,8 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.core.Mark
 import app.naizust.ui.PoemText
+import app.naizust.ui.SecondaryButton
 import app.naizust.ui.TopBar
 import app.naizust.ui.lineCount
 import app.naizust.ui.linesOf
@@ -101,9 +102,7 @@ private fun Lines(state: WritingState.Line, input: String, actions: WritingActio
         Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
             state.marks?.let { Marks(it) }
             LineField(input, actions)
-            TextButton(onClick = actions::hint, Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.writing_hint))
-            }
+            SecondaryButton(R.string.writing_hint, actions::hint, Modifier.align(Alignment.End))
         }
     }
 }
@@ -144,7 +143,10 @@ private fun Marks(marks: List<Mark>) {
     Text(
         markedText(marks),
         style = PoemText,
-        modifier = Modifier.padding(bottom = 8.dp).semantics { contentDescription = spoken },
+        modifier = Modifier.padding(bottom = 8.dp).semantics {
+            contentDescription = spoken
+            liveRegion = LiveRegionMode.Polite // the result is read out by itself
+        },
     )
 }
 
@@ -208,7 +210,7 @@ private fun Resume(state: WritingState.Resume, actions: WritingActions, modifier
             style = MaterialTheme.typography.titleMedium,
         )
         Button(onClick = actions::resume) { Text(stringResource(R.string.writing_resume)) }
-        OutlinedButton(onClick = actions::restart) { Text(stringResource(R.string.writing_restart)) }
+        SecondaryButton(R.string.writing_restart, actions::restart)
     }
 }
 
@@ -261,7 +263,7 @@ private fun Summary(state: WritingState.Summary, actions: WritingActions, onBack
         }
         Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
             Button(onClick = actions::again, Modifier.fillMaxWidth()) { Text(stringResource(R.string.writing_again)) }
-            TextButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.writing_done)) }
+            SecondaryButton(R.string.writing_done, onBack, Modifier.fillMaxWidth())
         }
     }
 }

@@ -21,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.poems.PoemSummary
 import app.naizust.ui.Portrait
+import app.naizust.ui.SecondaryButton
 import app.naizust.ui.Tabs
 import app.naizust.ui.TopBar
 import app.naizust.ui.ago
@@ -205,6 +205,6 @@ private fun Empty(modifier: Modifier, onAddFromLibrary: () -> Unit, onAddOwn: ()
             modifier = Modifier.padding(bottom = 12.dp),
         )
         Button(onClick = onAddFromLibrary) { Text(stringResource(R.string.add_from_library)) }
-        OutlinedButton(onClick = onAddOwn) { Text(stringResource(R.string.add_own)) }
+        SecondaryButton(R.string.add_own, onAddOwn)
     }
 }

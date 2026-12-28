@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -85,5 +87,12 @@ class ReadingScreenTest {
         fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
         val question = bounds("Удалить стихотворение?")
         assertEquals(question.center.x, (bounds("Отмена").left + bounds("Да, удалить").right) / 2, 2f)
+    }
+
+    @Test
+    fun `title of the poem is a heading`() {
+        show(myId = runBlocking { poems.add(NewPoem(null, "Моё", "Я", null, "Раз")) })
+        waitFor("Изменить")
+        compose.onNodeWithText("Моё").assert(isHeading())
     }
 }

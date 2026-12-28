@@ -3,6 +3,10 @@ package app.naizust.ui.writing
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher.Companion.expectValue
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -58,6 +62,13 @@ class WritingScreenTest {
         compose.onNodeWithText("Белеет парус одинокой").assertIsDisplayed()
         compose.onNodeWithText("Что ＿＿ она").assertIsDisplayed()
         compose.onNodeWithContentDescription("Что, пропущено слово, неверно: она").assertIsDisplayed()
+    }
+
+    @Test
+    fun `result of a line is read out by itself`() {
+        show(WritingState.Line(emptyList(), 1, 12, listOf(Mark.Ok("Белеет"), Mark.Missing)))
+        compose.onNodeWithContentDescription("Белеет, пропущено слово")
+            .assert(expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
     @Test

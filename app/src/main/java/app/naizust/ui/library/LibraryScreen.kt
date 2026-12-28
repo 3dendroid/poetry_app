@@ -34,6 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.naizust.R
@@ -146,10 +149,11 @@ private fun Found(content: LibraryContent.Found, onAuthor: (String) -> Unit, onP
 
 @Composable
 private fun AuthorRow(author: LibraryAuthor, onAuthor: (String) -> Unit) {
+    val count = stringResource(R.string.author_poems, author.count)
     ListItem(
         leadingContent = { Portrait(author.name, Modifier.size(48.dp), CircleShape) },
         supportingContent = { Text(author.years) },
-        trailingContent = { Text(author.count.toString()) },
+        trailingContent = { Text(author.count.toString(), Modifier.semantics { contentDescription = count }) },
         modifier = Modifier.clickable { onAuthor(author.name) },
     ) { Text(author.name) }
     HorizontalDivider()
@@ -190,12 +194,12 @@ fun AuthorScreen(name: String, author: LibraryAuthor?, poems: List<LibraryItem>,
 private fun AuthorHeader(name: String, author: LibraryAuthor?) {
     Row(
         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Portrait(name, Modifier.width(112.dp).aspectRatio(PORTRAIT_RATIO), MaterialTheme.shapes.medium)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(name, style = MaterialTheme.typography.headlineSmall)
+            Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             if (author != null) {
                 val quiet = MaterialTheme.colorScheme.onSurfaceVariant
                 Text(author.years, color = quiet)

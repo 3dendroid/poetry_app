@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +44,7 @@ fun EditScreen(
     Scaffold(
         topBar = {
             TopBar(stringResource(R.string.edit_title), leave) {
-                TextButton(onClick = onSave, enabled = state?.canSave == true) { Text(stringResource(R.string.save)) }
+                Button(onClick = onSave, Modifier.padding(end = 8.dp), enabled = state?.canSave == true) { Text(stringResource(R.string.save)) }
             }
         },
     ) { padding ->
