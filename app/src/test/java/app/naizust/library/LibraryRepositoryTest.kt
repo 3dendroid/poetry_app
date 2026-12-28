@@ -55,11 +55,11 @@ class LibraryRepositoryTest {
     }
 
     @Test
-    fun `every author but Bagritsky has a portrait`() = runTest {
+    fun `every author has a portrait`() = runTest {
         val files = context.assets.list("portraits")!!.toSet()
         val without = library.authors().map { it.name }.filter { "%08x.webp".format(it.hashCode()) !in files }
-        assertEquals(listOf("Эдуард Багрицкий"), without)
-        assertEquals("a file for each of the others, and credits.txt", library.authors().size, files.size)
+        assertEquals(emptyList<String>(), without)
+        assertEquals("a file for each, and credits.txt", library.authors().size + 1, files.size)
     }
 
     @Test
@@ -68,7 +68,7 @@ class LibraryRepositoryTest {
     @Test
     fun `authors are sorted by surname`() = runTest {
         val authors = library.authors()
-        assertEquals(81, authors.size)
+        assertEquals(80, authors.size)
         assertEquals("Иннокентий Анненский", authors.first().name)
         assertEquals("Николай Языков", authors.last().name)
         val fet = authors.first { it.name == "Афанасий Фет" }

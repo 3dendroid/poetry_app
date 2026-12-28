@@ -98,7 +98,7 @@ def test_build_is_reproducible(tmp_path):
 
 
 def test_author_list():
-    assert len(b.AUTHORS) == 81
+    assert len(b.AUTHORS) == 80
 
 
 def test_trailing_notes_are_cut():

@@ -36,7 +36,7 @@ class LibraryViewModelTest {
     @Test
     fun `without a query shows authors`() = runTest {
         val authors = vm.content.first { it is LibraryContent.Authors } as LibraryContent.Authors
-        assertEquals(81, authors.authors.size)
+        assertEquals(80, authors.authors.size)
         vm.onQuery("*\"")
         assertTrue(vm.content.first { it !is LibraryContent.Loading } is LibraryContent.Authors)
     }
