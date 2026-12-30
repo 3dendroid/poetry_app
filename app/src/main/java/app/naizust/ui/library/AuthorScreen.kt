@@ -1,15 +1,20 @@
 package app.naizust.ui.library
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -50,6 +55,7 @@ private const val SEARCH = 1
 /** The poems must stay in sight, the rest of the biography is opened with a button. */
 private const val BIOGRAPHY_LINES = 3
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AuthorScreen(
     name: String,
@@ -66,6 +72,8 @@ fun AuthorScreen(
     onBack: () -> Unit,
 ) {
     val list = rememberLazyListState()
+    // Not by how much is found: the search field must not move while typing
+    val searching = query.isNotEmpty() || WindowInsets.isImeVisible
     // New results are shown from the beginning
     val toStart = { if (list.firstVisibleItemIndex > 0) list.requestScrollToItem(SEARCH) }
     Scaffold(topBar = { TopBar("", onBack) { Heart(favorite, onFavorite) } }) { padding ->
@@ -75,16 +83,20 @@ fun AuthorScreen(
             contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
         ) {
             item {
-                Column {
-                    AuthorHeader(name, author)
-                    if (author != null) Biography(author.bio)
+                // An item without height is skipped by the list, and the header would come back out of sight
+                Box(Modifier.heightIn(min = 1.dp)) {
+                    AnimatedVisibility(!searching) {
+                        Column {
+                            AuthorHeader(name, author)
+                            if (author != null) Biography(author.bio)
+                        }
+                    }
                 }
             }
             stickyHeader {
                 Surface(Modifier.fillMaxWidth()) {
                     Column {
-                        // The keyboard leaves little room: the portrait gives way to what is found
-                        SearchField(query, { list.requestScrollToItem(SEARCH); onQuery(it) }, R.string.author_search)
+                        SearchField(query, { list.requestScrollToItem(0); onQuery(it) }, R.string.author_search)
                         if (poems != null) Filters(poems, { toStart(); onKnown(it) }, { toStart(); onDecade(it) })
                     }
                 }

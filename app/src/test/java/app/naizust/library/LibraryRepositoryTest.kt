@@ -90,6 +90,14 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun `typing a word on only narrows what is found for an author`() = runTest {
+        val found = listOf("люб", "любо", "любов", "любовь").map { q -> library.byAuthor("Сергей Есенин", q).map { it.id }.toSet() }
+        found.zipWithNext().forEach { (wider, narrower) -> assertTrue(wider.containsAll(narrower)) }
+        assertTrue("любов" in library.byAuthor("Сергей Есенин", "любо").first().title.lowercase())
+        assertTrue(found.last().size > 1)
+    }
+
+    @Test
     fun `known poems and years are read`() = runTest {
         val poems = library.byAuthor("Александр Пушкин")
         val morning = poems.first { it.title == "Зимнее утро" }

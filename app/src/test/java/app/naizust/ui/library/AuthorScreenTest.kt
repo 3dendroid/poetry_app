@@ -1,15 +1,25 @@
 package app.naizust.ui.library
 
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.naizust.library.LibraryAuthor
 import app.naizust.library.LibraryItem
@@ -21,20 +31,29 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AuthorScreenTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val events = mutableListOf<Any?>()
     private val arion = LibraryItem("id1", "Арион", "Александр Пушкин", "1827", known = true)
 
-    private fun show(poems: AuthorPoems) = compose.setContent {
+    private var query by mutableStateOf("")
+    private var poems by mutableStateOf<AuthorPoems?>(null)
+
+    private fun show(first: AuthorPoems) {
+        poems = first
+        compose.setContent { Screen() }
+    }
+
+    @Composable
+    private fun Screen() {
         AuthorScreen(
             name = "Александр Пушкин",
             author = LibraryAuthor("Александр Пушкин", 362, "1799–1837", "Родился в Москве."),
-            query = "",
+            query = query,
             poems = poems,
             favorite = false,
             onFavorite = {},
-            onQuery = { events += it },
+            onQuery = { events += it; query = it },
             onKnown = { events += it },
             onDecade = { events += it },
             onReset = { events += "reset" },
@@ -54,6 +73,42 @@ class AuthorScreenTest {
         compose.onNodeWithText("1820-е").performClick()
         compose.onNodeWithText("Арион").performClick()
         assertEquals(listOf("ар", true, 1820, "id1"), events)
+    }
+
+    private fun keyboard(open: Boolean) {
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, if (open) 100 else 0))
+            .setVisible(WindowInsetsCompat.Type.ime(), open)
+            .build()
+        compose.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(compose.activity.window.decorView, insets) }
+        compose.waitForIdle()
+    }
+
+    private fun searchTop() = compose.onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot.top
+
+    @Test
+    fun `search field stays in place whatever is found`() {
+        val many = AuthorPoems(List(100) { arion.copy(id = "$it", title = "Стих $it") }, listOf(1820), hasKnown = false, decade = null, known = false)
+        show(many)
+        compose.onNodeWithText("1799–1837").assertIsDisplayed()
+        keyboard(open = true)
+        compose.onNodeWithText("1799–1837").assertDoesNotExist()
+        val top = searchTop()
+        for (found in listOf(100, 5, 1, 0, 3, 100)) {
+            compose.onNode(hasSetTextAction()).performTextReplacement("стих $found")
+            poems = many.copy(items = many.items.take(found))
+            compose.waitForIdle()
+            assertEquals("$found found", top, searchTop(), 0f)
+        }
+        compose.onNode(hasSetTextAction()).performTextReplacement("")
+        compose.waitForIdle()
+        assertEquals("erased", top, searchTop(), 0f)
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("стих")
+        keyboard(open = false)
+        assertEquals("keyboard closed over the results", top, searchTop(), 0f)
+        compose.onNode(hasSetTextAction()).performTextReplacement("")
+        compose.onNodeWithText("1799–1837").assertIsDisplayed()
     }
 
     @Test

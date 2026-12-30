@@ -47,11 +47,11 @@ class LibraryRepository(private val open: suspend () -> SQLiteDatabase) {
             LibraryAuthor(it.getString(0), it.getInt(1), it.getString(2), it.getString(3))
         }
 
-    /** Poems are already stored in title order. With a query works like [search], but finds everything. */
+    /** Poems are already stored in title order. With a query, the ones found by title go first, then those found by text. */
     suspend fun byAuthor(name: String, query: String = ""): List<LibraryItem> {
         val form = searchForm(query)
         if (form.isEmpty()) return query("SELECT $ITEM FROM poems WHERE author = ? ORDER BY rowid", name, row = ::item)
-        return searchTitles(form, name).ifEmpty { searchTexts(form, name) }
+        return (searchTitles(form, name) + searchTexts(form, name)).distinctBy { it.id }
     }
 
     /** Looks in titles and authors; only if nothing is there, in the texts, so a poem can be found by its first line. */
