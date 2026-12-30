@@ -1,0 +1,4 @@
+<resources>
+    <!-- Whether the interface is in English: picks the language of what is stored in the library. -->
+    <bool name="english">false</bool>
+</resources>

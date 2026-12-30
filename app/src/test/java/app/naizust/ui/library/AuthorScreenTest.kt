@@ -27,6 +27,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class AuthorScreenTest {
@@ -48,7 +49,7 @@ class AuthorScreenTest {
     private fun Screen() {
         AuthorScreen(
             name = "Александр Пушкин",
-            author = LibraryAuthor("Александр Пушкин", 362, "1799–1837", "Родился в Москве."),
+            author = LibraryAuthor("Александр Пушкин", 362, "1799–1837", "Родился в Москве.", "Born in Moscow."),
             query = query,
             poems = poems,
             favorite = false,
@@ -144,6 +145,14 @@ class AuthorScreenTest {
         compose.onNodeWithText("Подробнее").performClick()
         compose.onNodeWithText("Свернуть").performClick()
         compose.onNodeWithText("Подробнее").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "+en")
+    fun `biography is in English in the English interface`() {
+        show(AuthorPoems(listOf(arion), listOf(1820), hasKnown = false, decade = null, known = false))
+        compose.onNodeWithText("Born in Moscow.").assertIsDisplayed()
+        compose.onNodeWithText("Родился в Москве.").assertDoesNotExist()
     }
 
     @Test

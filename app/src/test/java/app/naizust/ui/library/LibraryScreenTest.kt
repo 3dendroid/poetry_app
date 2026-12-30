@@ -46,7 +46,7 @@ class LibraryScreenTest {
         show(
             LibraryContent.Found(
                 "п",
-                listOf(LibraryAuthor("Александр Пушкин", 401, "1799–1837", "")),
+                listOf(LibraryAuthor("Александр Пушкин", 401, "1799–1837", "", "")),
                 listOf(LibraryItem("id1", "Парус", "Михаил Лермонтов")),
             ),
         )
@@ -57,7 +57,7 @@ class LibraryScreenTest {
 
     @Test
     fun `authors are tiles with years`() {
-        show(LibraryContent.Authors(listOf(LibraryAuthor("Александр Пушкин", 401, "1799–1837", ""))))
+        show(LibraryContent.Authors(listOf(LibraryAuthor("Александр Пушкин", 401, "1799–1837", "", ""))))
         compose.onNodeWithText("1799–1837").assertIsDisplayed()
         compose.onNodeWithText("Александр Пушкин").performClick()
         compose.onNodeWithText("Мои стихи").performClick()

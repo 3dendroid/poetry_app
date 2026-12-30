@@ -34,9 +34,13 @@ def test_authors_have_years(tmp_path):
 
 
 def test_authors_have_short_biographies(tmp_path):
-    bios = dict(build(tmp_path, [item()]).execute("SELECT name, bio FROM authors").fetchall())
-    assert bios.keys() == b.BIOS.keys() == b.AUTHORS.keys()
-    assert all(100 < len(bio) < 400 and bio.endswith(".") for bio in bios.values())
+    con = build(tmp_path, [item()])
+    for column, source in (("bio", b.BIOS), ("bio_en", b.BIOS_EN)):
+        bios = dict(con.execute(f"SELECT name, {column} FROM authors").fetchall())
+        assert bios.keys() == source.keys() == b.AUTHORS.keys()
+        assert all(100 < len(bio) < 400 and bio.endswith((".", ".”")) for bio in bios.values())
+        cyrillic = any("а" <= c <= "я" for bio in bios.values() for c in bio)
+        assert cyrillic == (column == "bio")
 
 
 def test_only_listed_authors_and_alias(tmp_path):
