@@ -20,6 +20,14 @@
     <string name="retry">Повторить</string>
 
     <string name="author_poems">Стихотворений: %1$d</string>
+    <string name="author_search">Стихотворение или строка</string>
+    <string name="author_nothing">Ничего не нашлось</string>
+    <string name="filter_known">Известные</string>
+    <string name="filter_years">Годы</string>
+    <string name="filter_any_year">Все годы</string>
+    <string name="filter_decade">%1$d-е</string>
+    <string name="filter_no_date">Без даты</string>
+    <string name="filter_reset">Сбросить поиск и фильтры</string>
 
     <string name="collections_title">Коллекции</string>
     <string name="collections_empty">Здесь можно собрать стихи по темам: о зиме, о любви или те, что хочется выучить</string>

@@ -10,11 +10,24 @@ import kotlinx.coroutines.withContext
 
 data class LibraryAuthor(val name: String, val count: Int, val years: String)
 
-data class LibraryItem(val id: String, val title: String, val author: String)
+/** [known] poems are listed in tools/library/known.txt. */
+data class LibraryItem(
+    val id: String,
+    val title: String,
+    val author: String,
+    val year: String? = null,
+    val known: Boolean = false,
+) {
+    /** The decades of writing: 1820 for 1825, both 1820 and 1830 for 1829–1831, nothing without a date. */
+    val decades: List<Int>
+        get() = year?.split('–')?.map { it.toInt() / 10 * 10 }?.let { (it.first()..it.last() step 10).toList() }.orEmpty()
+}
 
 data class LibraryPoem(val id: String, val title: String, val author: String, val year: String?, val text: String)
 
 const val SEARCH_LIMIT = 100
+
+private const val ITEM = "id, title, author, year, known"
 
 class LibraryRepository(private val open: suspend () -> SQLiteDatabase) {
     private val mutex = Mutex()
@@ -34,34 +47,41 @@ class LibraryRepository(private val open: suspend () -> SQLiteDatabase) {
             LibraryAuthor(it.getString(0), it.getInt(1), it.getString(2))
         }
 
-    /** Poems are already stored in title order. */
-    suspend fun byAuthor(name: String): List<LibraryItem> =
-        query("SELECT id, title, author FROM poems WHERE author = ? ORDER BY rowid", name, row = ::item)
+    /** Poems are already stored in title order. With a query works like [search], but finds everything. */
+    suspend fun byAuthor(name: String, query: String = ""): List<LibraryItem> {
+        val form = searchForm(query)
+        if (form.isEmpty()) return query("SELECT $ITEM FROM poems WHERE author = ? ORDER BY rowid", name, row = ::item)
+        return searchTitles(form, name).ifEmpty { searchTexts(form, name) }
+    }
 
     /** Looks in titles and authors; only if nothing is there, in the texts, so a poem can be found by its first line. */
     suspend fun search(query: String): List<LibraryItem> {
         val form = searchForm(query)
         if (form.isEmpty()) return emptyList()
-        return searchTitles(form).ifEmpty { searchTexts(form) }
+        return searchTitles(form).ifEmpty { searchTexts(form) }.take(SEARCH_LIMIT)
     }
 
     /** Titles starting with the query go first. */
-    private suspend fun searchTitles(form: String): List<LibraryItem> {
+    private suspend fun searchTitles(form: String, author: String? = null): List<LibraryItem> {
         val words = "$form*".split(' ')
-        val sql = "SELECT id, title, author FROM poems WHERE " +
-            words.joinToString(" AND ") { "rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?)" } + " ORDER BY rowid"
-        val found = query(sql, *words.map { "title:$it OR author:$it" }.toTypedArray(), row = ::item)
+        val sql = "SELECT $ITEM FROM poems WHERE " +
+            words.joinToString(" AND ") { "rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?)" } +
+            (if (author == null) "" else " AND author = ?") + " ORDER BY rowid"
+        val matches = words.map { if (author == null) "title:$it OR author:$it" else "title:$it" }
+        val found = query(sql, *(matches + listOfNotNull(author)).toTypedArray(), row = ::item)
         return withContext(Dispatchers.Default) {
-            found.sortedBy { !searchForm(it.title).startsWith(form) }.take(SEARCH_LIMIT)
+            found.sortedBy { !searchForm(it.title).startsWith(form) }
         }
     }
 
     /** Texts with the words in a row go first. */
-    private suspend fun searchTexts(form: String): List<LibraryItem> {
-        val sql = "SELECT id, title, author FROM poems " +
+    private suspend fun searchTexts(form: String, author: String? = null): List<LibraryItem> {
+        val sql = "SELECT $ITEM FROM poems " +
             "WHERE rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?) " +
-            "ORDER BY rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?) DESC, rowid LIMIT $SEARCH_LIMIT"
-        return query(sql, "$form*", "\"$form*\"", row = ::item)
+            (if (author == null) "" else "AND author = ? ") +
+            "ORDER BY rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?) DESC, rowid"
+        val match = if (author == null) form else form.split(' ').joinToString(" ") { "body:$it" }
+        return query(sql, *listOfNotNull("$match*", author, "\"$form*\"").toTypedArray(), row = ::item)
     }
 
     suspend fun poem(id: String): LibraryPoem? =
@@ -69,5 +89,6 @@ class LibraryRepository(private val open: suspend () -> SQLiteDatabase) {
             LibraryPoem(it.getString(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4))
         }.firstOrNull()
 
-    private fun item(c: Cursor) = LibraryItem(c.getString(0), c.getString(1), c.getString(2))
+    private fun item(c: Cursor) =
+        LibraryItem(c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getInt(4) == 1)
 }

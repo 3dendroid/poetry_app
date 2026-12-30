@@ -136,3 +136,12 @@ def test_titles_in_capitals():
         "В АЛЬБОМ КНЯЖНЫ А. Д. АБАМЕЛЕК": "В альбом княжны А. Д. Абамелек",
     }
     assert {title: b.quiet_title(title) for title in cases} == cases
+
+
+def test_known_poems_are_marked(tmp_path):
+    items = [item(), item(author="Афанасий Фет")]
+    poem_id = build(tmp_path / "a", items).execute("SELECT id FROM poems WHERE author = 'Афанасий Фет'").fetchone()[0]
+    (tmp_path / "b").mkdir()
+    b.build(tmp_path / "a" / "all.xml", tmp_path / "b", set(), {poem_id})
+    con = sqlite3.connect(tmp_path / "b" / "library.db")
+    assert con.execute("SELECT author, known FROM poems ORDER BY author").fetchall() == [("Александр Пушкин", 0), ("Афанасий Фет", 1)]

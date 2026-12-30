@@ -78,6 +78,35 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun `searches among the poems of one author`() = runTest {
+        val pushkin = "Александр Пушкин"
+        assertEquals("Зимнее утро", library.byAuthor(pushkin, "зимнее").first().title)
+        assertEquals("Зимнее утро", library.byAuthor(pushkin, "ещё ты дремлешь").first().title)
+        assertTrue(library.byAuthor(pushkin, "и").let { found -> found.isNotEmpty() && found.all { it.author == pushkin } })
+        assertEquals(emptyList<LibraryItem>(), library.byAuthor(pushkin, "белеет парус одинокой"))
+        assertTrue("the name does not match all poems", library.byAuthor(pushkin, "александр пушкин").size < 5)
+        assertEquals(library.byAuthor(pushkin), library.byAuthor(pushkin, "*"))
+    }
+
+    @Test
+    fun `known poems and years are read`() = runTest {
+        val poems = library.byAuthor("Александр Пушкин")
+        val morning = poems.first { it.title == "Зимнее утро" }
+        assertEquals("1829" to true, morning.year to morning.known)
+        assertTrue(poems.count { it.known } in 30..60)
+        assertTrue(library.byAuthor("Николай Рерих").none { it.known })
+    }
+
+    @Test
+    fun `decades of a poem`() {
+        fun decades(year: String?) = LibraryItem("", "", "", year).decades
+        assertEquals(listOf(1820), decades("1825"))
+        assertEquals(listOf(1820), decades("1825–1829"))
+        assertEquals(listOf(1820, 1830, 1840), decades("1829–1841"))
+        assertEquals(emptyList<Int>(), decades(null))
+    }
+
+    @Test
     fun `opens the whole poem`() = runTest {
         val poem = library.poem(library.search("белеет парус одинокой").first().id)!!
         assertEquals("1832", poem.year)

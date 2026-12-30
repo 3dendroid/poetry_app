@@ -71,19 +71,56 @@ private fun LibraryAuthor.matches(query: String): Boolean {
     return searchForm(query).split(' ').all { part -> name.any { it.startsWith(part) } }
 }
 
+/** Stands for poems without a date among the decades. */
+const val NO_DATE = 0
+
+/** [decades] and [hasKnown] are what can be chosen for this author, [decade] and [known] are what is chosen. */
+data class AuthorPoems(
+    val items: List<LibraryItem>,
+    val decades: List<Int>,
+    val hasKnown: Boolean,
+    val decade: Int?,
+    val known: Boolean,
+)
+
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class AuthorViewModel(
     library: LibraryRepository,
     private val collections: CollectionsRepository,
     private val name: String,
+    private val saved: SavedStateHandle,
 ) : ViewModel() {
     val favorite: StateFlow<Boolean> =
         collections.favorites().map { name in it }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     fun setFavorite(favorite: Boolean) { viewModelScope.launch { collections.setFavorite(name, favorite) } }
 
-    val poems: StateFlow<List<LibraryItem>> =
-        flow { emit(library.byAuthor(name)) }
-            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val query: StateFlow<String> = saved.getStateFlow("query", "")
+    private val known = saved.getStateFlow("known", false)
+    private val decade = saved.getStateFlow<Int?>("decade", null)
+
+    fun onQuery(text: String) { saved["query"] = text }
+    fun onKnown(only: Boolean) { saved["known"] = only }
+    fun onDecade(decade: Int?) { saved["decade"] = decade }
+    fun reset() { onQuery(""); onKnown(false); onDecade(null) }
+
+    private val all = flow { emit(library.byAuthor(name)) }
+    private val found = query.debounce { if (it.isEmpty()) 0 else PAUSE_MS }.mapLatest { library.byAuthor(name, it) }
+
+    /** Null while loading. */
+    val poems: StateFlow<AuthorPoems?> =
+        combine(all, found, known, decade) { all, found, known, decade ->
+            val items = found.filter { (!known || it.known) && (decade == null || decade in it.shownDecades) }
+            AuthorPoems(
+                items = if (decade == null) items else items.sortedBy { it.year },
+                decades = all.flatMap { it.shownDecades }.distinct().sortedBy { if (it == NO_DATE) Int.MAX_VALUE else it },
+                hasKnown = all.any { it.known },
+                decade = decade,
+                known = known,
+            )
+        }.stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    private val LibraryItem.shownDecades get() = decades.ifEmpty { listOf(NO_DATE) }
 
     val author: StateFlow<LibraryAuthor?> =
         flow { emit(library.authors().find { it.name == name }) }

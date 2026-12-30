@@ -19,6 +19,8 @@ The library `app/src/main/assets/library.db` is built from [PoetryCorpus](https:
 python3 -m pytest tools/library && python3 tools/library/build_library.py <PoetryCorpus>/datasets/corpus/all.xml app/src/main/assets
 ```
 
+Well-known poems are listed in `tools/library/known.txt`: the id of the poem and, for people, its author and title. The list is chosen by hand.
+
 Portraits `app/src/main/assets/portraits` are cut out of the Wikimedia Commons pictures listed in `tools/library/portraits.tsv` (needs Pillow):
 
 ```bash

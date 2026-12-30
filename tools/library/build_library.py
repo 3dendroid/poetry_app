@@ -55,7 +55,7 @@ WORD = re.compile(r"[^\W_](?:[^\W_]|[\u0300-\u036f])*(?:['’ʼ`](?:[^\W_]|[\u03
 
 SCHEMA = """
 CREATE TABLE poems(id TEXT PRIMARY KEY, author TEXT NOT NULL, author_sort TEXT NOT NULL,
-                   title TEXT NOT NULL, year TEXT, body TEXT NOT NULL);
+                   title TEXT NOT NULL, year TEXT, known INTEGER NOT NULL, body TEXT NOT NULL);
 CREATE TABLE authors(name TEXT PRIMARY KEY, years TEXT NOT NULL);
 CREATE VIRTUAL TABLE poems_fts USING fts4(content="", author, title, body);
 """
@@ -161,7 +161,7 @@ def read_poems(xml, exclude):
     return sorted(poems.values(), key=lambda p: (p[2], search_form(p[3]), p[0]))
 
 
-def build(xml, out, exclude):
+def build(xml, out, exclude, known=()):
     poems = read_poems(xml, exclude)
     path = Path(out) / "library.db"
     path.unlink(missing_ok=True)
@@ -169,7 +169,8 @@ def build(xml, out, exclude):
     con.executescript(SCHEMA)
     con.executemany("INSERT INTO authors VALUES(?,?)", AUTHORS.items())
     for rowid, poem in enumerate(poems, 1):
-        con.execute("INSERT INTO poems(rowid, id, author, author_sort, title, year, body) VALUES(?,?,?,?,?,?,?)", (rowid, *poem))
+        con.execute("INSERT INTO poems(rowid, id, author, author_sort, title, year, body, known) VALUES(?,?,?,?,?,?,?,?)",
+                    (rowid, *poem, poem[0] in known))
         con.execute("INSERT INTO poems_fts(docid, author, title, body) VALUES(?,?,?,?)",
                     (rowid, *(search_form(poem[i]) for i in (1, 3, 5))))
     con.execute("INSERT INTO poems_fts(poems_fts) VALUES('optimize')")
@@ -181,8 +182,12 @@ def build(xml, out, exclude):
 
 
 if __name__ == "__main__":
-    excluded = {line.split()[0] for line in (HERE / "exclude.txt").read_text("utf-8").splitlines() if line.strip()}
-    result = build(sys.argv[1], sys.argv[2], excluded)
+    excluded, well_known = (
+        {line.split()[0] for line in (HERE / name).read_text("utf-8").splitlines() if line.strip()}
+        for name in ("exclude.txt", "known.txt"))
+    result = build(sys.argv[1], sys.argv[2], excluded, well_known)
+    for missing in well_known - {p[0] for p in result}:
+        sys.exit(f"known.txt: no such poem: {missing}")
     for p in result:
         if p[5].count("\n") < 3:
             print(p[0], p[1], "|", p[3], "|", p[5].replace("\n", " / "))

@@ -56,6 +56,7 @@ My poems                                  ⋮
 
 - With no query: tiles of authors by surname, with a portrait and years of life; an author opens a page with their poems by title. Initials replace a missing portrait. The heart on the author's page makes the author a favourite; favourites are shown above all authors.
 - One search field: author and title. Texts are searched only when titles and authors give nothing, so that a poem can still be found by its first line. Case and «ё/е» do not matter; the last word is matched by its beginning.
+- The author's page has its own search (titles, then texts of this author) and two filters that work together with it. "Well-known" leaves the poems listed in `tools/library/known.txt`: a list chosen by hand, because there is no open data on how popular each poem is; authors without such poems do not get the filter. "Years" leaves the poems of one decade in order of date, or the poems without a date (about one in seven). A poem written over several years belongs to each of its decades. The year is shown under the title.
 - If a poem has no title, its first line with an ellipsis is shown instead.
 - A result opens the reading screen with a "Learn" button. If the poem is already in the list, the button is "Write from memory".
 

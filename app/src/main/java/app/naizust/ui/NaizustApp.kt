@@ -98,11 +98,25 @@ fun NaizustApp(container: AppContainer) {
         composable<Collection> { CollectionRoute(container, nav, it.toRoute<Collection>().id) }
         composable<Author> { entry ->
             val author = entry.toRoute<Author>().name
-            val vm = viewModel { AuthorViewModel(container.library, container.collections, author) }
+            val vm = viewModel { AuthorViewModel(container.library, container.collections, author, createSavedStateHandle()) }
             val poems by vm.poems.collectAsStateWithLifecycle()
             val details by vm.author.collectAsStateWithLifecycle()
             val favorite by vm.favorite.collectAsStateWithLifecycle()
-            AuthorScreen(author, details, poems, favorite, vm::setFavorite, onPoem = { nav.open(LibraryPoem(it)) }, onBack = nav::back)
+            val query by vm.query.collectAsStateWithLifecycle()
+            AuthorScreen(
+                name = author,
+                author = details,
+                query = query,
+                poems = poems,
+                favorite = favorite,
+                onFavorite = vm::setFavorite,
+                onQuery = vm::onQuery,
+                onKnown = vm::onKnown,
+                onDecade = vm::onDecade,
+                onReset = vm::reset,
+                onPoem = { nav.open(LibraryPoem(it)) },
+                onBack = nav::back,
+            )
         }
         composable<LibraryPoem> { ReadingRoute(container, nav, libraryId = it.toRoute<LibraryPoem>().id, myId = null) }
         composable<MyPoem> { ReadingRoute(container, nav, libraryId = null, myId = it.toRoute<MyPoem>().id) }

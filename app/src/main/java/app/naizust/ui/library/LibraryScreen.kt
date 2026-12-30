@@ -1,10 +1,10 @@
 package app.naizust.ui.library
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -49,7 +48,7 @@ import app.naizust.ui.Portrait
 import app.naizust.ui.Tabs
 import app.naizust.ui.TopBar
 
-private const val PORTRAIT_RATIO = 3f / 4
+internal const val PORTRAIT_RATIO = 3f / 4
 
 @Composable
 fun LibraryScreen(
@@ -69,7 +68,7 @@ fun LibraryScreen(
         bottomBar = { Tabs(onHome = onHome, onCollections = onCollections, onLibrary = null) },
     ) { padding ->
         Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize().imePadding()) {
-            SearchField(query, onQuery)
+            SearchField(query, onQuery, R.string.library_search)
             when (content) {
                 LibraryContent.Loading -> Unit
                 LibraryContent.Failed ->
@@ -87,11 +86,11 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun SearchField(query: String, onQuery: (String) -> Unit) {
+internal fun SearchField(query: String, onQuery: (String) -> Unit, @StringRes hint: Int) {
     OutlinedTextField(
         value = query,
         onValueChange = onQuery,
-        placeholder = { Text(stringResource(R.string.library_search)) },
+        placeholder = { Text(stringResource(hint)) },
         singleLine = true,
         shape = CircleShape,
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
@@ -154,7 +153,7 @@ private fun AuthorTile(author: LibraryAuthor, onAuthor: (String) -> Unit) {
 private fun Found(content: LibraryContent.Found, onAuthor: (String) -> Unit, onPoem: (String) -> Unit) {
     LazyColumn {
         items(content.authors) { AuthorRow(it, onAuthor) }
-        items(content.items) { PoemRow(it, showAuthor = true, onPoem) }
+        items(content.items) { PoemRow(it, it.author, onPoem) }
         if (content.items.size == SEARCH_LIMIT) {
             item { Text(stringResource(R.string.library_limited, SEARCH_LIMIT), Modifier.padding(16.dp)) }
         }
@@ -174,16 +173,16 @@ private fun AuthorRow(author: LibraryAuthor, onAuthor: (String) -> Unit) {
 }
 
 @Composable
-private fun PoemRow(poem: LibraryItem, showAuthor: Boolean, onPoem: (String) -> Unit) {
+internal fun PoemRow(poem: LibraryItem, details: String?, onPoem: (String) -> Unit) {
     ListItem(
-        supportingContent = if (showAuthor) ({ Text(poem.author) }) else null,
+        supportingContent = if (details == null) null else ({ Text(details) }),
         modifier = Modifier.clickable { onPoem(poem.id) },
     ) { Text(poem.title) }
     HorizontalDivider()
 }
 
 @Composable
-private fun Message(text: String, action: String, onAction: () -> Unit) {
+internal fun Message(text: String, action: String, onAction: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -191,53 +190,5 @@ private fun Message(text: String, action: String, onAction: () -> Unit) {
     ) {
         Text(text, textAlign = TextAlign.Center)
         Button(onClick = onAction) { Text(action) }
-    }
-}
-
-@Composable
-fun AuthorScreen(
-    name: String,
-    author: LibraryAuthor?,
-    poems: List<LibraryItem>,
-    favorite: Boolean,
-    onFavorite: (Boolean) -> Unit,
-    onPoem: (String) -> Unit,
-    onBack: () -> Unit,
-) {
-    Scaffold(topBar = { TopBar("", onBack) { Heart(favorite, onFavorite) } }) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
-            item { AuthorHeader(name, author) }
-            items(poems) { PoemRow(it, showAuthor = false, onPoem) }
-        }
-    }
-}
-
-@Composable
-private fun Heart(favorite: Boolean, onFavorite: (Boolean) -> Unit) {
-    IconButton(onClick = { onFavorite(!favorite) }) {
-        Icon(
-            painterResource(if (favorite) R.drawable.ic_favorite_on else R.drawable.ic_favorite_off),
-            stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-    }
-}
-
-@Composable
-private fun AuthorHeader(name: String, author: LibraryAuthor?) {
-    Row(
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Portrait(name, Modifier.width(112.dp).aspectRatio(PORTRAIT_RATIO), MaterialTheme.shapes.medium)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-            if (author != null) {
-                val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-                Text(author.years, color = quiet)
-                Text(stringResource(R.string.author_poems, author.count), color = quiet)
-            }
-        }
     }
 }
