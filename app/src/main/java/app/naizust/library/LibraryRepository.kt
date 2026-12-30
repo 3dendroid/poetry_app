@@ -3,6 +3,7 @@ package app.naizust.library
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import app.naizust.core.searchForm
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -26,6 +27,9 @@ data class LibraryItem(
 data class LibraryPoem(val id: String, val title: String, val author: String, val year: String?, val text: String)
 
 const val SEARCH_LIMIT = 100
+
+/** A prime number, so that no poem comes twice before all the others. */
+private const val DAILY_STEP = 331L
 
 private const val ITEM = "id, title, author, year, known"
 
@@ -82,6 +86,12 @@ class LibraryRepository(private val open: suspend () -> SQLiteDatabase) {
             "ORDER BY rowid IN (SELECT docid FROM poems_fts WHERE poems_fts MATCH ?) DESC, rowid"
         val match = if (author == null) form else form.split(' ').joinToString(" ") { "body:$it" }
         return query(sql, *listOfNotNull("$match*", author, "\"$form*\"").toTypedArray(), row = ::item)
+    }
+
+    /** One of the well-known poems; all of them take turns, and neighbours in the list are far apart. */
+    suspend fun poemOfTheDay(day: LocalDate): LibraryItem {
+        val known = query("SELECT $ITEM FROM poems WHERE known ORDER BY rowid", row = ::item)
+        return known[Math.floorMod(day.toEpochDay() * DAILY_STEP, known.size)]
     }
 
     suspend fun poem(id: String): LibraryPoem? =

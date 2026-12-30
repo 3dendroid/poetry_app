@@ -11,6 +11,8 @@ import app.naizust.library.LibraryItem
 import app.naizust.library.LibraryRepository
 import app.naizust.poems.CollectionsRepository
 import java.io.IOException
+import java.time.Clock
+import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,12 +40,29 @@ class LibraryViewModel(
     private val library: LibraryRepository,
     collections: CollectionsRepository,
     private val saved: SavedStateHandle,
+    private val clock: Clock,
 ) : ViewModel() {
+    private val attempts = MutableStateFlow(0)
+    private val day = MutableStateFlow(LocalDate.now(clock))
+
+    /** Null while loading and when the library cannot be opened. */
+    val poemOfTheDay: StateFlow<LibraryItem?> = combine(day, attempts) { day, _ -> day }.mapLatest {
+        try {
+            library.poemOfTheDay(it)
+        } catch (_: IOException) {
+            null
+        } catch (_: SQLException) {
+            null
+        }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    /** The app may have stayed open since yesterday. */
+    fun updateDay() { day.value = LocalDate.now(clock) }
+
     val favorites: StateFlow<Set<String>> =
         collections.favorites().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     val query: StateFlow<String> = saved.getStateFlow("query", "")
-    private val attempts = MutableStateFlow(0)
 
     val content: StateFlow<LibraryContent> =
         combine(query.debounce { if (it.isEmpty()) 0 else PAUSE_MS }, attempts) { q, _ -> q }

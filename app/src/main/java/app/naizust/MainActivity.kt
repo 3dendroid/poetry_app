@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as NaizustApplication).container
-        setContent { NaizustTheme { NaizustApp(container) } }
+        val openHome = savedInstanceState == null && intent.getBooleanExtra(OPEN_HOME, false)
+        setContent { NaizustTheme(Settings(this).textSize.scale) { NaizustApp(container, openHome) } }
     }
 }

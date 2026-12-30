@@ -56,14 +56,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.naizust.R
 import app.naizust.core.Mark
+import app.naizust.ui.CurrentLine
 import app.naizust.ui.PoemText
 import app.naizust.ui.SecondaryButton
 import app.naizust.ui.TopBar
@@ -160,9 +159,6 @@ private fun Result(marks: List<Mark>) {
         },
     )
 }
-
-/** The line being written is larger than the ones above it. */
-private val CurrentLine = PoemText.copy(fontSize = 22.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold)
 
 private const val HINT_MS = 1200
 

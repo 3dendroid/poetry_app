@@ -1,6 +1,7 @@
 package app.naizust.poems
 
 import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
@@ -15,6 +16,8 @@ import androidx.room.Relation
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "poems", indices = [Index("libraryId", unique = true)])
@@ -27,6 +30,9 @@ data class PoemRow(
     val text: String,
     val addedAt: Long,
     val lastAcceptedAt: Long?,
+    /** The day of the next repetition, only for a learned poem, see [app.naizust.core.Review]. */
+    val nextReview: Long? = null,
+    @ColumnInfo(defaultValue = "0") val reviewStep: Int = 0,
 )
 
 @Entity(
@@ -34,7 +40,14 @@ data class PoemRow(
     primaryKeys = ["poemId", "number"],
     foreignKeys = [ForeignKey(PoemRow::class, ["id"], ["poemId"], onDelete = ForeignKey.CASCADE)],
 )
-data class LineRow(val poemId: Long, val number: Int, val text: String, val clean: Boolean)
+data class LineRow(
+    val poemId: Long,
+    val number: Int,
+    val text: String,
+    val clean: Boolean,
+    /** The last day when the line was written correctly. */
+    val acceptedOn: Long? = null,
+)
 
 /** An unfinished writing attempt, at most one per poem. */
 @Entity(
@@ -66,13 +79,14 @@ data class SummaryRow(
     val clean: Int,
     val total: Int,
     val lastAcceptedAt: Long?,
+    val nextReview: Long?,
 )
 
 @Dao
 interface PoemsDao {
     @Query(
         """
-        SELECT p.id, p.title, p.author, p.lastAcceptedAt, SUM(l.clean) AS clean, COUNT(*) AS total
+        SELECT p.id, p.title, p.author, p.lastAcceptedAt, p.nextReview, SUM(l.clean) AS clean, COUNT(*) AS total
         FROM poems p JOIN lines l ON l.poemId = p.id
         GROUP BY p.id
         ORDER BY p.lastAcceptedAt IS NOT NULL, p.lastAcceptedAt, p.addedAt, p.id
@@ -113,6 +127,12 @@ interface PoemsDao {
     @Query("UPDATE lines SET clean = :clean WHERE poemId = :id AND number = :number")
     suspend fun setClean(id: Long, number: Int, clean: Boolean)
 
+    @Query("UPDATE lines SET clean = :clean, acceptedOn = :day WHERE poemId = :id AND number = :number")
+    suspend fun acceptLine(id: Long, number: Int, clean: Boolean, day: Long)
+
+    @Query("UPDATE poems SET nextReview = :next, reviewStep = :step WHERE id = :id")
+    suspend fun setReview(id: Long, next: Long?, step: Int)
+
     @Query("DELETE FROM lines WHERE poemId = :id")
     suspend fun deleteLines(id: Long)
 
@@ -140,10 +160,20 @@ interface PoemsDao {
         PoemRow::class, LineRow::class, AttemptRow::class, PracticeDayRow::class,
         FavoriteRow::class, CollectionRow::class, CollectionPoemRow::class,
     ],
-    version = 3,
-    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3)],
+    version = 4,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4, ScheduleLearned::class)],
 )
 abstract class PoemsDatabase : RoomDatabase() {
     abstract fun poems(): PoemsDao
     abstract fun collections(): CollectionsDao
+}
+
+/** Poems learned before repetitions appeared are to be repeated the day after they were written. */
+class ScheduleLearned : AutoMigrationSpec {
+    override fun onPostMigrate(db: SupportSQLiteDatabase) = db.execSQL(
+        """
+        UPDATE poems SET nextReview = lastAcceptedAt / 86400000 + 1
+        WHERE NOT EXISTS (SELECT 1 FROM lines WHERE poemId = poems.id AND NOT clean)
+        """,
+    )
 }

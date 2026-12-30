@@ -66,6 +66,7 @@ class ReadingScreenTest {
         waitFor("Учить")
         compose.onNodeWithText("Михаил Лермонтов, 1832").assertIsDisplayed()
         compose.onNodeWithText("Записать по памяти").assertDoesNotExist()
+        compose.onNodeWithText("Пропуски").assertDoesNotExist()
         compose.onNodeWithText("Учить").performClick()
         waitFor("Записать по памяти")
         compose.onNodeWithText("Учить").assertDoesNotExist()
@@ -94,6 +95,21 @@ class ReadingScreenTest {
         fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
         val question = bounds("Удалить стихотворение?")
         assertEquals(question.center.x, (bounds("Отмена").left + bounds("Да, удалить").right) / 2, 2f)
+    }
+
+    @Test
+    fun `less and less of the text is shown, and a line can be checked`() {
+        show(myId = runBlocking { poems.add(NewPoem(null, "Моё", "Я", null, "Белеет парус одинокой\nВ тумане моря")) })
+        waitFor("Пропуски")
+        compose.onNodeWithText("Пропуски").performClick()
+        compose.onNodeWithText("Белеет _____ одинокой").assertIsDisplayed()
+        compose.onNodeWithText("Первые буквы").performClick()
+        compose.onNodeWithText("Б п о").performClick()
+        compose.onNodeWithText("Белеет парус одинокой").performClick()
+        compose.onNodeWithText("Б п о").assertIsDisplayed()
+        compose.onNodeWithText("В т м").assertIsDisplayed()
+        compose.onNodeWithText("Весь текст").performClick()
+        compose.onNodeWithText("Белеет парус одинокой\nВ тумане моря").assertIsDisplayed()
     }
 
     @Test

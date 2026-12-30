@@ -14,6 +14,9 @@ enum class Theme(val night: Int) {
 /** Russian comes first as the default even on a phone in another language: the poems are Russian. */
 enum class Language(val tag: String) { Russian("ru"), English("en") }
 
+/** Of the poems, on top of the text size of the phone. */
+enum class TextSize(val scale: Float) { Small(0.85f), Normal(1f), Large(1.25f), Huge(1.5f) }
+
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -24,6 +27,15 @@ class Settings(context: Context) {
     var language: Language
         get() = Language.entries.find { it.name == prefs.getString("language", null) } ?: Language.Russian
         set(value) = prefs.edit { putString("language", value.name) }
+
+    var textSize: TextSize
+        get() = TextSize.entries.find { it.name == prefs.getString("textSize", null) } ?: TextSize.Normal
+        set(value) = prefs.edit { putString("textSize", value.name) }
+
+    /** Whether to notify about the poems to be repeated. */
+    var reminder: Boolean
+        get() = prefs.getBoolean("reminder", false)
+        set(value) = prefs.edit { putBoolean("reminder", value) }
 
     /** For [android.app.Activity.applyOverrideConfiguration]: only what the settings change. */
     fun configuration() = Configuration().apply {

@@ -6,6 +6,7 @@
     <string name="home_title">Мои стихи</string>
     <string name="home_empty">Здесь появятся стихи, которые вы учите</string>
     <string name="home_learning">Учу</string>
+    <string name="home_due">Пора повторить</string>
     <string name="add">Добавить</string>
     <string name="add_from_library">Из библиотеки</string>
     <string name="add_own">Свой текст</string>
@@ -13,6 +14,7 @@
     <string name="learned">выучено</string>
 
     <string name="library_title">Библиотека</string>
+    <string name="poem_of_the_day">Стихотворение дня</string>
     <string name="library_search">Автор или стихотворение</string>
     <string name="library_clear">Очистить</string>
     <string name="library_nothing">Ничего не нашлось. Можно добавить свой текст</string>
@@ -50,6 +52,11 @@
 
     <string name="learn">Учить</string>
     <string name="write">Записать по памяти</string>
+    <string name="step_whole">Весь текст</string>
+    <string name="step_gaps">Пропуски</string>
+    <string name="step_letters">Первые буквы</string>
+    <string name="step_hint">Вспоминайте вслух. Чтобы проверить строку, нажмите на неё</string>
+    <string name="step_show">Показать или скрыть строку</string>
     <string name="edit">Изменить</string>
     <string name="delete">Удалить</string>
     <string name="delete_question">Удалить стихотворение?</string>
@@ -106,6 +113,14 @@
     <string name="theme_system">Как в телефоне</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="settings_text_size">Размер текста стихов</string>
+    <string name="text_small">Мелкий</string>
+    <string name="text_normal">Обычный</string>
+    <string name="text_large">Крупный</string>
+    <string name="text_huge">Очень крупный</string>
+    <string name="settings_reminder">Напоминание</string>
+    <string name="reminder_text">Вечером напоминать о стихах, которые пора повторить</string>
+    <string name="reminder_refused">Уведомления запрещены. Разрешите их для приложения в настройках телефона</string>
     <string name="settings_language">Язык</string>
     <string name="language_russian" translatable="false">Русский</string>
     <string name="language_english" translatable="false">English</string>

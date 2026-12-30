@@ -6,12 +6,15 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import app.naizust.R
 
@@ -75,9 +78,21 @@ private val BookTypography = Typography().run {
 }
 
 @Composable
-fun NaizustTheme(content: @Composable () -> Unit) {
-    MaterialTheme(if (isSystemInDarkTheme()) Dark else Light, typography = BookTypography, content = content)
+fun NaizustTheme(poemScale: Float = 1f, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalPoemScale provides poemScale) {
+        MaterialTheme(if (isSystemInDarkTheme()) Dark else Light, typography = BookTypography, content = content)
+    }
 }
 
+private val LocalPoemScale = staticCompositionLocalOf { 1f }
+
 /** Poem text when reading and writing. The rest of a line that does not fit is indented, as in books, not to look like a new line. */
-val PoemText = TextStyle(fontFamily = Literata, fontSize = 18.sp, lineHeight = 28.sp, textIndent = TextIndent(restLine = 32.sp))
+val PoemText: TextStyle @Composable get() = poemText(18.sp, 28.sp)
+
+/** The line being written is larger than the ones above it. */
+val CurrentLine: TextStyle @Composable get() = poemText(22.sp, 32.sp).copy(fontWeight = FontWeight.SemiBold)
+
+@Composable
+private fun poemText(size: TextUnit, line: TextUnit) = LocalPoemScale.current.let {
+    TextStyle(fontFamily = Literata, fontSize = size * it, lineHeight = line * it, textIndent = TextIndent(restLine = 32.sp))
+}

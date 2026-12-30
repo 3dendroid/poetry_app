@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.library.LibraryAuthor
@@ -55,6 +59,7 @@ fun LibraryScreen(
     query: String,
     content: LibraryContent,
     favorites: Set<String>,
+    poemOfTheDay: LibraryItem?,
     onQuery: (String) -> Unit,
     onRetry: () -> Unit,
     onAuthor: (String) -> Unit,
@@ -72,7 +77,7 @@ fun LibraryScreen(
                 LibraryContent.Loading -> Unit
                 LibraryContent.Failed ->
                     Message(stringResource(R.string.library_failed), stringResource(R.string.retry), onRetry)
-                is LibraryContent.Authors -> AuthorTiles(content.authors, favorites, onAuthor)
+                is LibraryContent.Authors -> AuthorTiles(content.authors, favorites, poemOfTheDay, onAuthor, onPoem)
                 is LibraryContent.Found ->
                     if (content.authors.isEmpty() && content.items.isEmpty()) {
                         Message(stringResource(R.string.library_nothing), stringResource(R.string.add_own), onAddOwn)
@@ -105,13 +110,21 @@ internal fun SearchField(query: String, onQuery: (String) -> Unit, @StringRes hi
 }
 
 @Composable
-private fun AuthorTiles(authors: List<LibraryAuthor>, favorites: Set<String>, onAuthor: (String) -> Unit) {
+private fun AuthorTiles(
+    authors: List<LibraryAuthor>,
+    favorites: Set<String>,
+    poemOfTheDay: LibraryItem?,
+    onAuthor: (String) -> Unit,
+    onPoem: (String) -> Unit,
+) {
     LazyVerticalGrid(
         GridCells.Adaptive(104.dp),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        // Always there, or the list would open scrolled past a card that comes a moment later
+        item(span = { GridItemSpan(maxLineSpan) }) { if (poemOfTheDay != null) PoemOfTheDay(poemOfTheDay, onPoem) }
         val chosen = authors.filter { it.name in favorites }
         if (chosen.isNotEmpty()) {
             header(R.string.authors_favorite)
@@ -119,6 +132,24 @@ private fun AuthorTiles(authors: List<LibraryAuthor>, favorites: Set<String>, on
             header(R.string.authors_all)
         }
         items(authors) { AuthorTile(it, onAuthor) }
+    }
+}
+
+@Composable
+private fun PoemOfTheDay(poem: LibraryItem, onPoem: (String) -> Unit) {
+    Card(onClick = { onPoem(poem.id) }, colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer)) {
+        Row(
+            Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Portrait(poem.author, Modifier.size(60.dp, 80.dp), MaterialTheme.shapes.small)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.poem_of_the_day), style = MaterialTheme.typography.labelLarge)
+                Text(poem.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(poem.author, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
 }
 

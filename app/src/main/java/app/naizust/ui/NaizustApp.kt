@@ -1,10 +1,14 @@
 package app.naizust.ui
 
+import android.Manifest.permission.POST_NOTIFICATIONS
+import android.app.NotificationManager
+import android.os.Build
 import androidx.activity.BackEventCompat.Companion.EDGE_RIGHT
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -46,6 +50,7 @@ import app.naizust.ui.reading.ReadingViewModel
 import app.naizust.ui.settings.SettingsScreen
 import app.naizust.ui.writing.WritingScreen
 import app.naizust.ui.writing.WritingViewModel
+import app.naizust.updateReminder
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 
@@ -82,7 +87,7 @@ private fun NavController.openTab(route: Any) {
 }
 
 @Composable
-fun NaizustApp(container: AppContainer) {
+fun NaizustApp(container: AppContainer, openHome: Boolean = false) {
     val nav = rememberNavController()
     NavHost(
         nav,
@@ -127,6 +132,7 @@ fun NaizustApp(container: AppContainer) {
         composable<Preferences> { SettingsRoute(nav) }
         composable<About> { AboutScreen(onBack = nav::back) }
     }
+    LaunchedEffect(Unit) { if (openHome) nav.navigate(Home) }
 }
 
 @Composable
@@ -172,26 +178,51 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
 @Composable
 private fun SettingsRoute(nav: NavController) {
     val activity = LocalActivity.current
-    val settings = Settings(LocalContext.current)
+    val context = LocalContext.current
+    val settings = Settings(context)
+    val notifications = context.getSystemService(NotificationManager::class.java)
+    var reminder by remember { mutableStateOf(settings.reminder && notifications.areNotificationsEnabled()) }
+    var refused by remember { mutableStateOf(false) }
+    fun remind(on: Boolean) {
+        reminder = on && notifications.areNotificationsEnabled()
+        refused = on && !reminder
+        settings.reminder = reminder
+        updateReminder(context)
+    }
+    val permission = rememberLauncherForActivityResult(RequestPermission()) { remind(true) }
     SettingsScreen(
         theme = settings.theme,
         language = settings.language,
+        textSize = settings.textSize,
+        reminder = reminder,
+        reminderRefused = refused,
         onTheme = { settings.theme = it; activity?.recreate() },
         onLanguage = { settings.language = it; activity?.recreate() },
+        onTextSize = { settings.textSize = it; activity?.recreate() },
+        onReminder = { on ->
+            if (on && !notifications.areNotificationsEnabled() && Build.VERSION.SDK_INT >= 33) permission.launch(POST_NOTIFICATIONS)
+            else remind(on)
+        },
         onBack = nav::back,
     )
 }
 
 @Composable
 private fun LibraryRoute(container: AppContainer, nav: NavController) {
-    val vm = viewModel { LibraryViewModel(container.library, container.collections, createSavedStateHandle()) }
+    val vm = viewModel { LibraryViewModel(container.library, container.collections, createSavedStateHandle(), container.clock) }
     val query by vm.query.collectAsStateWithLifecycle()
     val content by vm.content.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
+    val poemOfTheDay by vm.poemOfTheDay.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(Unit) {
+        vm.updateDay()
+        onPauseOrDispose { }
+    }
     LibraryScreen(
         query = query,
         content = content,
         favorites = favorites,
+        poemOfTheDay = poemOfTheDay,
         onQuery = vm::onQuery,
         onRetry = vm::retry,
         onAuthor = { nav.open(Author(it)) },

@@ -11,6 +11,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 private const val FORMAT = 1
+private val DAYS = 0..LocalDate.MAX.toEpochDay()
 
 @Serializable
 data class BackupPoem(
@@ -23,6 +24,9 @@ data class BackupPoem(
     val lastAcceptedAt: Long?,
     /** Zero-based numbers of the clean lines. */
     val cleanLines: List<Int>,
+    /** The day of the next repetition, counted from 1970-01-01. Files saved by older versions do not have it. */
+    val nextReview: Long? = null,
+    val reviewStep: Int = 0,
 )
 
 /** Exactly one of [libraryId] and [own], the place of an own poem in [BackupFile.poems], is set. */
@@ -55,11 +59,12 @@ internal fun decodeBackup(json: String): BackupFile {
     }
     val valid = file.format == FORMAT && file.poems.all { poem ->
         val lines = writingLines(poem.text).indices
-        !lines.isEmpty() && poem.cleanLines.all { it in lines }
+        !lines.isEmpty() && poem.cleanLines.all { it in lines } && poem.reviewStep in 0..<Int.MAX_VALUE &&
+            (poem.nextReview == null || poem.nextReview in DAYS)
     } && file.collections.all { collection ->
         collection.name.isNotBlank() &&
             collection.poems.all { if (it.own == null) it.libraryId != null else it.libraryId == null && it.own in file.poems.indices }
-    } && file.practiceDays.all { it in 0..LocalDate.MAX.toEpochDay() }
+    } && file.practiceDays.all { it in DAYS }
     if (!valid) throw BadBackupException()
     return file.copy(poems = file.poems.map { it.copy(text = it.text.withoutInvisible()) })
 }

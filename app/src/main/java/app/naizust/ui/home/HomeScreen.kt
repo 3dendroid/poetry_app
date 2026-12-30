@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -102,18 +103,26 @@ fun HomeScreen(
                 if (poems.isEmpty()) {
                     item { Empty(onAddFromLibrary, onAddOwn) }
                 } else {
-                    item {
-                        Text(
-                            stringResource(R.string.home_learning),
-                            Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp).semantics { heading() },
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                    items(poems, key = { it.id }) { PoemCard(it, status(it, now, zone), onOpen) }
+                    val today = now.atZone(zone).toLocalDate()
+                    val (due, rest) = poems.partition { it.isDue(today) }
+                    section(R.string.home_due, due) { PoemCard(it, status(it, now, zone), onOpen) }
+                    section(R.string.home_learning, rest) { PoemCard(it, status(it, now, zone), onOpen) }
                 }
             }
         }
     }
+}
+
+private fun LazyListScope.section(title: Int, poems: List<PoemSummary>, card: @Composable (PoemSummary) -> Unit) {
+    if (poems.isEmpty()) return
+    item {
+        Text(
+            stringResource(title),
+            Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp).semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+    items(poems, key = { it.id }) { card(it) }
 }
 
 /** Lets the last card be scrolled out from under the add button. */

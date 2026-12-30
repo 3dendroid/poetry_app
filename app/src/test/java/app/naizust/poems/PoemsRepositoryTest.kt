@@ -102,7 +102,7 @@ class PoemsRepositoryTest {
         repo.acceptLine(id, 1)
         assertNull(repo.get(id).attempt)
         val summary = repo.list().first().single()
-        assertEquals(PoemSummary(id, "Своё", "Я", 2, 2, clock.now), summary)
+        assertEquals(PoemSummary(id, "Своё", "Я", 2, 2, clock.now, LocalDate.of(2026, 12, 2)), summary)
         assertTrue(summary.learned)
     }
 
@@ -155,6 +155,62 @@ class PoemsRepositoryTest {
             }
         }
         assertEquals(0, left)
+    }
+
+    private suspend fun review() = repo.list().first().single().nextReview
+    private fun days(n: Long) { clock.now = clock.now.plusSeconds(n * 24 * 3600) }
+
+    @Test
+    fun `learned poem is repeated after a day, a week and a month`() = runTest {
+        val id = repo.add(own("Раз\nДва"))
+        assertNull(review())
+        writeAll(id)
+        assertEquals(LocalDate.of(2026, 12, 2), review())
+        writeAll(id)
+        assertEquals("written again too early", LocalDate.of(2026, 12, 2), review())
+        assertEquals(emptyList<PoemSummary>(), repo.due())
+        days(2)
+        assertEquals(listOf(id), repo.due().map { it.id })
+        writeAll(id)
+        assertEquals(LocalDate.of(2026, 12, 10), review())
+        days(7)
+        writeAll(id)
+        assertEquals(LocalDate.of(2027, 1, 9), review())
+    }
+
+    @Test
+    fun `poem can be repeated in parts, and a mistake starts all over`() = runTest {
+        val id = repo.add(own("Раз\nДва"))
+        writeAll(id)
+        days(1)
+        repo.startAttempt(id, 0..0)
+        repo.acceptLine(id, 0)
+        assertEquals("only a part", 1, repo.due().size)
+        days(1)
+        repo.startAttempt(id, 1..1)
+        repo.acceptLine(id, 1)
+        assertEquals(LocalDate.of(2026, 12, 10), review())
+        repo.startAttempt(id, 0..1)
+        repo.markDirty(id, 0)
+        assertNull(review())
+        repo.acceptLine(id, 0)
+        writeAll(id)
+        assertEquals(LocalDate.of(2026, 12, 4), review())
+    }
+
+    @Test
+    fun `next repetition goes to the file, and is set for files without it`() = runTest {
+        val id = repo.add(own("Раз"))
+        writeAll(id)
+        days(1)
+        writeAll(id)
+        val json = repo.exportJson()
+        repo.delete(id)
+        repo.importJson(json)
+        assertEquals(LocalDate.of(2026, 12, 9), review())
+        repo.delete(repo.list().first().single().id)
+        repo.importJson("""{"poems":[{"libraryId":null,"title":"Своё","author":"Я","year":null,"text":"Раз","addedAt":1,"lastAcceptedAt":2,"cleanLines":[0]}]}""")
+        assertEquals(LocalDate.of(2026, 12, 3), review())
     }
 
     @Test

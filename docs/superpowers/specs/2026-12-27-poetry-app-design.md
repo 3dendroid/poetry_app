@@ -19,7 +19,7 @@ Success: the owner learns poems in this app instead of the old one, and the app 
 ## Non-goals
 
 - iPhone, a server, sign-up, ads, payments, analytics.
-- Reminders, voice input, a word-shuffling game, spaced repetition.
+- Voice input, a word-shuffling game.
 - An interface in languages other than Russian and English.
 
 ## What counts as failure
@@ -53,6 +53,7 @@ Learning
 - Collections are a row of cards above the poems that scrolls sideways; without collections there is only the "Create" button.
 
 - Poems that have not been written for the longest time come first. Those never written come before all others, by date added. **[my call]**
+- "Time to repeat" stands above "Learning" and holds the learned poems whose day has come: a day after a poem is learned, then a week, a month and every three months after each repetition. A poem is repeated when all its lines have been written since that day, in one go or in parts. Writing it earlier changes nothing. A mistake returns the poem to "Learning", and after it is learned again the pauses start over. Poems learned before this feature are due the day after they were last written. **[my call]**
 - The "Add" button is always visible over the list and offers two options: from the library or your own text.
 - An empty list shows a short explanation and the same two buttons.
 - Deleting is done from the reading screen, with a confirmation: the progress is deleted together with the poem.
@@ -60,6 +61,7 @@ Learning
 ### 2. Library
 
 - With no query: tiles of authors by surname, with a portrait and years of life; an author opens a page with their poems by title. Initials replace a missing portrait. The heart on the author's page makes the author a favourite; favourites are shown above all authors.
+- "Poem of the day" is a card above the authors: one of the well-known poems from `known.txt`. It depends only on the date, and none comes twice before all the others.
 - One search field: author and title. Texts are searched only when titles and authors give nothing, so that a poem can still be found by its first line. Case and «ё/е» do not matter; the last word is matched by its beginning.
 - The author's page shows a short biography: three lines, the rest opens with a button. The biographies are written for the app in Russian and English (`tools/library/bios.txt`, `bios-en.txt`) and follow the language of the interface.
 - The author's page has its own search (poems found by title go first, then those found by text, so typing on only narrows the results; the portrait and the biography are hidden while the keyboard is open or something is typed, so the field does not move) and two filters that work together with it. "Well-known" leaves the poems listed in `tools/library/known.txt`: a list chosen by hand, because there is no open data on how popular each poem is; authors without such poems do not get the filter. "Years" leaves the poems of one decade in order of date, or the poems without a date (about one in seven). A poem written over several years belongs to each of its decades. The year is shown under the title.
@@ -70,6 +72,7 @@ Learning
 
 - Full text, author, title, and year if known. "Add to collection" opens the list of collections with check boxes; a new one can be created there.
 - For poems in your list: "Write from memory", "Delete", and for your own texts also "Edit".
+- Steps between reading and writing, also for poems in your list: the whole text, gaps instead of every third word, only the first letters. A tap on a line shows it, another one hides it again. Nothing is checked or saved here: a line becomes clean only when written from memory.
 
 ### Collections
 
@@ -134,7 +137,7 @@ The Sail                       line 3 of 12
 - The structure of the personal database is changed only through migrations; resetting it on update is forbidden.
 - Standard Android backup is on for the personal database; the library database is excluded from it.
 - The home screen menu has "Save to a file" and "Load from a file": poems and progress in one file. Loading adds the missing poems and leaves the existing ones alone. A damaged file changes nothing and gives a clear message.
-- The app does not request internet access.
+- The app does not request internet access. It asks to show notifications only when the reminder is turned on.
 
 ## The library: source and preparation
 
@@ -157,6 +160,10 @@ Portraits come from Wikimedia Commons (`tools/library/portraits.tsv` lists the f
 ## Settings
 
 The menu opens the settings: the theme (same as the phone, light, dark) and the language (Russian, English). Russian is the default on every phone, because the poems are Russian. Poems and authors' names are never translated.
+
+The text size of poems (small, normal, large, very large) is applied on top of the text size of the phone when reading, writing and editing.
+
+The reminder is off until the owner turns it on: about 18:00 every day, one notification if there is something to repeat, none otherwise. It opens "My poems". The phone may delay it to save the battery. **[my call]**
 
 ## Look
 

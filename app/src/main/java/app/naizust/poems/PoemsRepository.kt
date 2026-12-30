@@ -3,13 +3,17 @@ package app.naizust.poems
 import androidx.room.withTransaction
 import app.naizust.core.LineState
 import app.naizust.core.Practice
+import app.naizust.core.Review
 import app.naizust.core.carryProgress
+import app.naizust.core.firstReview
+import app.naizust.core.repeated
 import app.naizust.core.withoutInvisible
 import app.naizust.core.writingLines
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 data class NewPoem(
@@ -27,8 +31,11 @@ data class PoemSummary(
     val clean: Int,
     val total: Int,
     val lastAcceptedAt: Instant?,
+    val nextReview: LocalDate? = null,
 ) {
     val learned: Boolean get() = clean == total
+
+    fun isDue(today: LocalDate): Boolean = nextReview != null && nextReview <= today
 }
 
 data class Attempt(val lines: IntRange, val current: Int, val currentDirty: Boolean)
@@ -50,9 +57,15 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
 
     fun list(): Flow<List<PoemSummary>> = dao.summaries().map { rows ->
         rows.map {
-            PoemSummary(it.id, it.title, it.author, it.clean, it.total, it.lastAcceptedAt?.let(Instant::ofEpochMilli))
+            PoemSummary(
+                it.id, it.title, it.author, it.clean, it.total,
+                it.lastAcceptedAt?.let(Instant::ofEpochMilli), it.nextReview?.let(LocalDate::ofEpochDay),
+            )
         }
     }
+
+    /** Learned poems it is time to write again. */
+    suspend fun due(): List<PoemSummary> = LocalDate.now(clock).let { today -> list().first().filter { it.isDue(today) } }
 
     fun poem(id: Long): Flow<Poem?> = dao.observe(id).map { it?.toPoem() }
 
@@ -83,6 +96,7 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
         dao.deleteAttempt(id)
         dao.deleteLines(id)
         dao.insertLines(carryProgress(old.toPoem().lines, newText).toRows(id))
+        reschedule(id)
     }
 
     suspend fun delete(id: Long) = dao.delete(id)
@@ -95,15 +109,32 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
         val attempt = dao.attempt(id)?.takeIf { it.current == line } ?: return@withTransaction
         dao.saveAttempt(attempt.copy(currentDirty = true))
         dao.setClean(id, line, false)
+        reschedule(id)
     }
 
     suspend fun acceptLine(id: Long, line: Int) = db.withTransaction {
         val attempt = dao.attempt(id)?.takeIf { it.current == line } ?: return@withTransaction
-        dao.setClean(id, line, !attempt.currentDirty)
+        val today = LocalDate.now(clock).toEpochDay()
+        dao.acceptLine(id, line, !attempt.currentDirty, today)
         dao.touch(id, clock.millis())
-        dao.addPracticeDay(PracticeDayRow(LocalDate.now(clock).toEpochDay()))
+        dao.addPracticeDay(PracticeDayRow(today))
         if (line == attempt.lastLine) dao.deleteAttempt(id)
         else dao.saveAttempt(attempt.copy(current = line + 1, currentDirty = false))
+        reschedule(id)
+    }
+
+    /** A learned poem counts as repeated when all its lines have been written since the day it was due, in one go or in parts. */
+    private suspend fun reschedule(id: Long) {
+        val (poem, lines) = dao.get(id) ?: return
+        val today = LocalDate.now(clock)
+        val next = poem.nextReview
+        val review = when {
+            lines.any { !it.clean } -> null
+            next == null -> firstReview(today)
+            lines.all { it.acceptedOn != null && it.acceptedOn >= next } -> Review(poem.reviewStep, today).repeated(today)
+            else -> return
+        }
+        dao.setReview(id, review?.next?.toEpochDay(), review?.step ?: 0)
     }
 
     suspend fun practice() = Practice(LocalDate.now(clock), dao.practiceDays().mapTo(mutableSetOf(), LocalDate::ofEpochDay))
@@ -112,7 +143,7 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
         val rows = dao.all()
         val poems = rows.map { row ->
             val clean = row.toPoem().lines.withIndex().filter { it.value.clean }.map { it.index }
-            with(row.poem) { BackupPoem(libraryId, title, author, year, text, addedAt, lastAcceptedAt, clean) }
+            with(row.poem) { BackupPoem(libraryId, title, author, year, text, addedAt, lastAcceptedAt, clean, nextReview, reviewStep) }
         }
         val places = rows.withIndex().associate { (i, row) -> row.poem.id to i }
         val collected = collections.allPoems().groupBy { it.collectionId }
@@ -147,8 +178,8 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
                     added++
                     val lines = writingLines(poem.text).mapIndexed { i, text -> LineState(text, i in poem.cleanLines) }
                     with(poem) {
-                        insert(PoemRow(0, libraryId, title, author, year, text, addedAt, lastAcceptedAt), lines)
-                    }
+                        insert(PoemRow(0, libraryId, title, author, year, text, addedAt, lastAcceptedAt, nextReview, reviewStep), lines)
+                    }.also { reschedule(it) }
                 }
             }
             file.practiceDays.forEach { dao.addPracticeDay(PracticeDayRow(it)) }

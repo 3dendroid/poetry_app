@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -96,6 +97,17 @@ class LibraryRepositoryTest {
         found.zipWithNext().forEach { (wider, narrower) -> assertTrue(wider.containsAll(narrower)) }
         assertTrue("любов" in library.byAuthor("Сергей Есенин", "любо").first().title.lowercase())
         assertTrue(found.last().size > 1)
+    }
+
+    @Test
+    fun `every known poem is a poem of the day before any comes again`() = runTest {
+        val start = LocalDate.of(2026, 12, 30)
+        val known = 737
+        val poems = (0L until known).map { library.poemOfTheDay(start.plusDays(it)) }
+        assertTrue(poems.all { it.known })
+        assertEquals(known, poems.distinctBy { it.id }.size)
+        assertEquals(poems.first(), library.poemOfTheDay(start.plusDays(known.toLong())))
+        assertTrue("different authors in a row", poems.take(7).distinctBy { it.author }.size > 4)
     }
 
     @Test

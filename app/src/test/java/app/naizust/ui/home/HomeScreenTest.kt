@@ -55,6 +55,19 @@ class HomeScreenTest {
         PoemSummary(id, title, "Александр Пушкин", clean, total, days?.let { now.minus(it, ChronoUnit.DAYS) })
 
     @Test
+    fun `poems to be repeated come first under their own heading`() {
+        val today = now.atZone(ZoneOffset.UTC).toLocalDate()
+        show(
+            poem(1, "Пророк", 3, 12, 1),
+            poem(2, "Парус", 12, 12, 9).copy(nextReview = today),
+            poem(3, "Зимнее утро", 20, 20, 1).copy(nextReview = today.plusDays(1)),
+        )
+        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+        val order = listOf("Пора повторить", "Парус", "Учу", "Пророк", "Зимнее утро")
+        assertEquals(order, order.sortedBy(::top))
+    }
+
+    @Test
     fun `shows progress and time since the last line`() {
         show(poem(1, "Зимнее утро", 14, 20, 6), poem(2, "Парус", 12, 12, 21), poem(3, "Пророк", 0, 12, null))
         compose.onNodeWithText("учу · 14 из 20 строк · 6 дней назад").assertIsDisplayed()

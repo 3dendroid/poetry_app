@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class LibraryScreenTest {
@@ -24,6 +25,7 @@ class LibraryScreenTest {
             query = "",
             content = content,
             favorites = emptySet(),
+            poemOfTheDay = LibraryItem("day", "Квартет", "Иван Крылов"),
             onQuery = {},
             onRetry = { events += "retry" },
             onAuthor = { events += it },
@@ -56,12 +58,21 @@ class LibraryScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "+w360dp-h640dp")
     fun `authors are tiles with years`() {
         show(LibraryContent.Authors(listOf(LibraryAuthor("Александр Пушкин", 401, "1799–1837", "", ""))))
         compose.onNodeWithText("1799–1837").assertIsDisplayed()
         compose.onNodeWithText("Александр Пушкин").performClick()
         compose.onNodeWithText("Мои стихи").performClick()
         assertEquals(listOf("Александр Пушкин", "home"), events)
+    }
+
+    @Test
+    fun `poem of the day is above the authors`() {
+        show(LibraryContent.Authors(listOf(LibraryAuthor("Афанасий Фет", 1, "1820–1892", "", ""))))
+        compose.onNodeWithText("Стихотворение дня").assertIsDisplayed()
+        compose.onNodeWithText("Квартет").performClick()
+        assertEquals(listOf("day"), events)
     }
 
     @Test
