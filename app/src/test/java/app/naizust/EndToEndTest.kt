@@ -164,6 +164,7 @@ class EndToEndTest {
         see("Синеет парус ＿＿")
         writeParus()
         see("Без ошибок 11 из 12 строк")
+        see("Сегодня вы повторяли стихи")
         tap("Ещё раз")
         writeParus()
         see("Всё верно!")
@@ -207,7 +208,7 @@ class EndToEndTest {
 
         launch++
         tap("Коллекции")
-        see("1 стихотворение")
+        see("1 стихотворение · выучено", substring = true)
         tap("О себе")
         tap("Ego")
         see("Учить")

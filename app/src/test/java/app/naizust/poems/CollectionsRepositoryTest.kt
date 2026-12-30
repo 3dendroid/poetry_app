@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -116,11 +117,34 @@ class CollectionsRepositoryTest {
         runTest { assertEquals(emptyMap<String, List<String>>(), phone.content()) }
     }
 
-    /** The database of the versions without collections is made from its saved schema. */
     @Test
-    fun `poems and progress survive the update`() = runTest {
-        val file = context.getDatabasePath("old.db").apply { parentFile!!.mkdirs() }
-        val schema = Json.parseToJsonElement(File("schemas/app.naizust.poems.PoemsDatabase/1.json").readText())
+    fun `learned poems are counted and covers are different authors in the order of adding`() = runTest {
+        val id = phone.collections.create("О море")
+        val empty = phone.collections.create("Пустая")
+        val untitled = PoemRef(null, phone.poems.add(NewPoem(null, "Моё море", "", null, "Раз\nДва")), "Моё море", "")
+        val other = PoemRef("xyz", null, "Волны", "Михаил Лермонтов")
+        for (poem in listOf(PARUS, untitled, other)) phone.collections.setContains(id, poem, true)
+        suspend fun sea() = phone.collections.list().first().first()
+        val covers = listOf("Михаил Лермонтов", "Моё море")
+        assertEquals(PoemCollection(id, "О море", 3, 0, covers), sea())
+        assertEquals(PoemCollection(empty, "Пустая", 0), phone.collections.list().first().last())
+
+        phone.poems.startAttempt(untitled.poemId!!, 0..1)
+        phone.poems.acceptLine(untitled.poemId, 0)
+        assertEquals("half is not enough", 0, sea().learned)
+        phone.poems.acceptLine(untitled.poemId, 1)
+        assertEquals(1, sea().learned)
+        val parus = phone.poems.add(NewPoem("abc", "Парус", "Михаил Лермонтов", null, "Раз"))
+        assertEquals(1, sea().learned)
+        phone.poems.startAttempt(parus, 0..0)
+        phone.poems.acceptLine(parus, 0)
+        assertEquals(PoemCollection(id, "О море", 3, 2, covers), sea())
+    }
+
+    /** The database of an old version is made from its saved schema. */
+    private fun old(version: Int, vararg more: String) {
+        val file = context.getDatabasePath("old$version.db").apply { parentFile!!.mkdirs() }
+        val schema = Json.parseToJsonElement(File("schemas/app.naizust.poems.PoemsDatabase/$version.json").readText())
             .jsonObject.getValue("database").jsonObject
         fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.content
         SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
@@ -132,14 +156,39 @@ class CollectionsRepositoryTest {
             old.execSQL("INSERT INTO poems VALUES(7, 'abc', 'Парус', 'Лермонтов', '1832', 'Раз\nДва', 5, 6)")
             old.execSQL("INSERT INTO lines VALUES(7, 0, 'Раз', 1), (7, 1, 'Два', 0)")
             old.execSQL("INSERT INTO attempts VALUES(7, 0, 1, 1, 1)")
-            old.version = 1
+            more.forEach(old::execSQL)
+            old.version = version
         }
-        val db = Room.databaseBuilder(context, PoemsDatabase::class.java, "old.db").build().also { opened += it }
+    }
+
+    private suspend fun checkUpdated(version: Int): PoemsDatabase {
+        val db = Room.databaseBuilder(context, PoemsDatabase::class.java, "old$version.db").build().also { opened += it }
         val poem = PoemsRepository(db, TestClock()).poem(7).first()!!
         assertEquals("Парус", poem.title)
         assertEquals(listOf(true, false), poem.lines.map { it.clean })
         assertEquals(Attempt(0..1, 1, true), poem.attempt)
-        CollectionsRepository(db).run { setContains(create("А"), PARUS, true) }
-        assertEquals(1, CollectionsRepository(db).list().first().single().count)
+        assertEquals(emptySet<LocalDate>(), PoemsRepository(db, TestClock()).practice().days)
+        return db
+    }
+
+    @Test
+    fun `poems and progress survive the update from version 1`() = runTest {
+        old(1)
+        val collections = CollectionsRepository(checkUpdated(1))
+        collections.setContains(collections.create("А"), PARUS, true)
+        assertEquals(1, collections.list().first().single().count)
+    }
+
+    @Test
+    fun `collections and favorites survive the update from version 2`() = runTest {
+        old(
+            2,
+            "INSERT INTO favorite_authors VALUES('Афанасий Фет')",
+            "INSERT INTO collections VALUES(3, 'О море')",
+            "INSERT INTO collection_poems VALUES(1, 3, 'abc', NULL, 'Парус', 'Лермонтов'), (2, 3, NULL, 7, 'Парус', 'Лермонтов')",
+        )
+        val collections = CollectionsRepository(checkUpdated(2))
+        assertEquals(PoemCollection(3, "О море", 2, 0, listOf("Лермонтов")), collections.list().first().single())
+        assertEquals(setOf("Афанасий Фет"), collections.favorites().first())
     }
 }

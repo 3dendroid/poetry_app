@@ -26,6 +26,7 @@
     <string name="collection_delete_question">Delete the collection?</string>
     <string name="collection_delete_explanation">The poems and your progress will stay</string>
     <string name="collection_empty">Nothing here yet. Open any poem and tap “Add to collection”</string>
+    <string name="collection_learned">%1$s · %2$d\u00A0learned</string>
     <string name="to_collection">Add to collection</string>
     <string name="authors_favorite">Favourites</string>
     <string name="authors_all">All authors</string>
@@ -54,6 +55,13 @@
     <string name="writing_summary">Without mistakes: %1$s</string>
     <string name="writing_perfect">All correct!</string>
     <string name="writing_repeat_these">Practise these lines:</string>
+    <string name="practice_title">Well done</string>
+    <string name="practice_today">You practised today</string>
+    <string name="practice_week">Days of practice this week: %1$s</string>
+    <plurals name="practice_streak">
+        <item quantity="one">You have practised %1$d day in a row</item>
+        <item quantity="other">You have practised %1$d days in a row</item>
+    </plurals>
     <string name="writing_done">Done</string>
     <string name="writing_again">Once more</string>
     <string name="edit_title">My own text</string>

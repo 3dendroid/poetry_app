@@ -37,7 +37,17 @@ data class CollectionPoemRow(
     val author: String,
 )
 
-data class PoemCollection(val id: Long, val name: String, val count: Int)
+/** [covers] are the authors, or the titles of own poems without one, in the order of adding. */
+data class PoemCollection(
+    val id: Long,
+    val name: String,
+    val count: Int,
+    val learned: Int = 0,
+    val covers: List<String> = emptyList(),
+)
+
+/** A poem of a collection, or an empty collection. A poem is learned if it is being learned and all its lines are clean. */
+data class CollectedRow(val id: Long, val name: String, val cover: String?, val learned: Boolean)
 
 /** A poem of a collection: from the library, even if it is being learned, or an own one. */
 data class PoemRef(val libraryId: String?, val poemId: Long?, val title: String, val author: String)
@@ -56,8 +66,18 @@ interface CollectionsDao {
     @Query("DELETE FROM favorite_authors WHERE author = :author")
     suspend fun removeFavorite(author: String)
 
-    @Query("SELECT id, name, (SELECT COUNT(*) FROM collection_poems WHERE collectionId = c.id) AS count FROM collections c")
-    fun collections(): Flow<List<PoemCollection>>
+    @Query(
+        """
+        SELECT c.id, c.name,
+            COALESCE(NULLIF(COALESCE(p.author, cp.author), ''), p.title, cp.title) AS cover,
+            p.id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM lines l WHERE l.poemId = p.id AND NOT l.clean) AS learned
+        FROM collections c
+        LEFT JOIN collection_poems cp ON cp.collectionId = c.id
+        LEFT JOIN poems p ON p.id = cp.poemId OR p.libraryId = cp.libraryId
+        ORDER BY cp.id
+        """,
+    )
+    fun collected(): Flow<List<CollectedRow>>
 
     @Query("SELECT * FROM collections ORDER BY id")
     suspend fun allCollections(): List<CollectionRow>
@@ -105,7 +125,12 @@ class CollectionsRepository(private val db: PoemsDatabase) {
         if (favorite) dao.addFavorite(FavoriteRow(author)) else dao.removeFavorite(author)
 
     /** By name. */
-    fun list(): Flow<List<PoemCollection>> = dao.collections().map { all -> all.sortedBy { searchForm(it.name) } }
+    fun list(): Flow<List<PoemCollection>> = dao.collected().map { rows ->
+        rows.groupBy { it.id }.map { (id, poems) ->
+            val covers = poems.mapNotNull { it.cover }
+            PoemCollection(id, poems.first().name, covers.size, poems.count { it.learned }, covers.distinct())
+        }.sortedBy { searchForm(it.name) }
+    }
 
     fun poems(id: Long): Flow<List<PoemRef>> = dao.poems(id)
 

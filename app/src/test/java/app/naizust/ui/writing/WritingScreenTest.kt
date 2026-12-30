@@ -1,6 +1,7 @@
 package app.naizust.ui.writing
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -17,10 +18,23 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.naizust.core.Mark
+import app.naizust.core.Practice
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+private object NoActions : WritingActions {
+    override fun onInput(text: String) = Unit
+    override fun submit() = Unit
+    override fun hint() = Unit
+    override fun resume() = Unit
+    override fun restart() = Unit
+    override fun choose(lines: IntRange) = Unit
+    override fun again() = Unit
+}
 
 @RunWith(AndroidJUnit4::class)
 class WritingScreenTest {
@@ -50,6 +64,7 @@ class WritingScreenTest {
 
     @Test
     fun `shows place in the poem, written lines and mistakes`() {
+        input = "Что она"
         show(
             WritingState.Line(
                 done = listOf(DoneLine("Белеет парус одинокой", emptyList(), true)),
@@ -61,7 +76,7 @@ class WritingScreenTest {
         compose.onNodeWithText("строка 3 из 12").assertIsDisplayed()
         compose.onNodeWithText("Белеет парус одинокой").assertIsDisplayed()
         compose.onNodeWithText("Что ＿＿ она").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Что, пропущено слово, неверно: она").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Что, пропущено слово, неверно: она").assertExists()
     }
 
     @Test
@@ -83,6 +98,35 @@ class WritingScreenTest {
     }
 
     @Test
+    fun `mistakes are shown inside the typed line`() {
+        val cases = mapOf(
+            "ищет она" to listOf(Mark.Missing, Mark.Ok("ищет"), Mark.Wrong("она")),
+            "Что ищет" to listOf(Mark.Ok("Что"), Mark.Ok("ищет"), Mark.Missing, Mark.Missing),
+            "Что ищет, " to listOf(Mark.Ok("Что"), Mark.Ok("ищет"), Mark.Missing),
+        )
+        var case by mutableStateOf(cases.keys.first())
+        compose.setContent {
+            key(case) { WritingScreen("", WritingState.Line(emptyList(), 1, 12, cases[case]), case, NoActions, {}) }
+        }
+        for ((typed, shown) in cases.keys.zip(listOf("＿＿ ищет она", "Что ищет ＿＿ ＿＿", "Что ищет, ＿＿"))) {
+            case = typed
+            compose.onNodeWithText(shown).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `line break from a keyboard submits and a pasted one becomes a space`() {
+        show(WritingState.Line(emptyList(), 1, 12, null))
+        compose.onNode(hasSetTextAction()).performTextInput("Что")
+        compose.onNode(hasSetTextAction()).performTextInput("\n")
+        assertEquals(listOf("submit"), events)
+        assertEquals("Что", input)
+        compose.onNode(hasSetTextAction()).performTextInput("\nищет")
+        compose.onNodeWithText("Что ищет").assertIsDisplayed()
+        assertEquals("Что ищет", input)
+    }
+
+    @Test
     fun `whole poem or a part can be chosen`() {
         show(WritingState.ChoosePart(listOf(PoemPart(0..7, "Буря мглою"), PoemPart(8..16, "Наша ветхая")), 17))
         compose.onNodeWithText("Целиком, 17 строк").performClick()
@@ -98,11 +142,25 @@ class WritingScreenTest {
         assertEquals(listOf("resume", "restart"), events)
     }
 
+    /** Today is Wednesday. */
+    private fun practice(vararg daysAgo: Long) =
+        LocalDate.of(2026, 12, 30).let { today -> Practice(today, daysAgo.map(today::minusDays).toSet()) }
+
+    @Test
+    fun `first day is not called a streak`() {
+        show(WritingState.Summary(12, 12, emptyList(), practice(0, 2, 3)))
+        compose.onNodeWithText("Сегодня вы повторяли стихи").assertExists()
+        compose.onNodeWithText("Готово").assertIsDisplayed() // even on this small screen
+    }
+
+    @Config(qualifiers = "+w393dp-h780dp-xhdpi")
     @Test
     fun `summary lists lines to repeat`() {
-        show(WritingState.Summary(11, 12, listOf("Белеет парус одинокой")))
+        show(WritingState.Summary(11, 12, listOf("Белеет парус одинокой"), practice(0, 1, 3)))
         compose.onNodeWithText("Без ошибок 11 из 12 строк").assertIsDisplayed()
         compose.onNodeWithText("Белеет парус одинокой").assertIsDisplayed()
+        compose.onNodeWithText("Вы повторяете стихи 2 дня подряд").assertExists()
+        compose.onNodeWithContentDescription("Дни занятий за неделю: воскресенье, вторник, среда").assertExists()
         compose.onNodeWithText("Ещё раз").performClick()
         assertEquals(listOf("again"), events)
     }

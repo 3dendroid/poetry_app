@@ -42,13 +42,31 @@ class LineCheckTest {
     @Test
     fun `hint opens next word and drops the rest`() {
         val e = "Что ищет он в стране далекой?"
-        assertEquals("Что", hint(e, ""))
-        assertEquals("Что ищет он", hint(e, "что ищет она в"))
-        assertEquals("Что ищет он в стране далекой", hint(e, "что ищет он в стране дал"))
-        assertEquals(e, hint(e, "что ищет он в стране далекой"))
+        assertEquals(Hint("Что", 0..2), hint(e, ""))
+        assertEquals(Hint("Что ищет он", 9..10), hint(e, "что ищет она"))
+        assertEquals("Что ищет он в стране далекой", hint(e, "что ищет он в стране дал").text)
+        assertEquals(Hint(e, null), hint(e, "что ищет он в стране далекой"))
     }
 
     @Test
     fun `hint keeps words with a forgiven typo`() =
-        assertEquals("Скрыпит под снегом старый дом", hint("Скрыпит под снегом старый дом", "Скрипит под снегом старый"))
+        assertEquals("Скрыпит под снегом старый дом", hint("Скрыпит под снегом старый дом", "Скрипит под снегом старый").text)
+
+    @Test
+    fun `hint corrects the first mistake and keeps the rest`() {
+        val e = "Играют волны - ветер свищет,"
+        assertEquals(Hint("играют волны, ветер свистит", 7..11), hint(e, "играют тучи, ветер свистит"))
+        assertEquals(Hint("играют волны ветер", 7..11), hint(e, "играют ветер"))
+        assertEquals(Hint("Играют волны ветер", 0..5), hint(e, "волны ветер"))
+        assertEquals(Hint("играют волны ветер свищет", null), hint(e, "играют синие волны ветер свищет"))
+        assertEquals(Hint(e, null), hint(e, "играют волны ветер свищет вдали"))
+    }
+
+    @Test
+    fun `repeated hints lead to the whole line`() {
+        val e = "Играют волны - ветер свищет,"
+        for (typed in listOf("", "ветер", "а б в г д е", "свищет ветер волны играют")) {
+            assertTrue(typed, checkLine(e, generateSequence(typed) { hint(e, it).text }.elementAt(8)).accepted)
+        }
+    }
 }

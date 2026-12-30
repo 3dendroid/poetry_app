@@ -31,6 +31,7 @@
     <string name="collection_delete_question">Удалить коллекцию?</string>
     <string name="collection_delete_explanation">Стихи и прогресс останутся</string>
     <string name="collection_empty">Здесь пока пусто. Откройте любое стихотворение и нажмите «В коллекцию»</string>
+    <string name="collection_learned">%1$s · выучено\u00A0%2$d</string>
     <string name="to_collection">В коллекцию</string>
     <string name="authors_favorite">Избранные</string>
     <string name="authors_all">Все авторы</string>
@@ -61,6 +62,15 @@
     <string name="writing_summary">Без ошибок %1$s</string>
     <string name="writing_perfect">Всё верно!</string>
     <string name="writing_repeat_these">Повторите эти строки:</string>
+    <string name="practice_title">Хорошая работа</string>
+    <string name="practice_today">Сегодня вы повторяли стихи</string>
+    <string name="practice_week">Дни занятий за неделю: %1$s</string>
+    <plurals name="practice_streak">
+        <item quantity="one">Вы повторяете стихи %1$d день подряд</item>
+        <item quantity="few">Вы повторяете стихи %1$d дня подряд</item>
+        <item quantity="many">Вы повторяете стихи %1$d дней подряд</item>
+        <item quantity="other">Вы повторяете стихи %1$d дня подряд</item>
+    </plurals>
     <string name="writing_done">Готово</string>
     <string name="writing_again">Ещё раз</string>
 

@@ -1,19 +1,26 @@
 package app.naizust.ui.collections
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.naizust.R
@@ -64,7 +72,8 @@ fun CollectionsScreen(
             else -> LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = ButtonSpace)) {
                 items(collections, key = { it.id }) { collection ->
                     ListItem(
-                        supportingContent = { Text(poemCount(collection.count)) },
+                        leadingContent = { Covers(collection.covers) },
+                        supportingContent = { if (collection.count == 0) Text(poemCount(0)) else Learned(collection) },
                         modifier = Modifier.clickable { onOpen(collection.id) },
                     ) { Text(collection.name) }
                     HorizontalDivider()
@@ -78,6 +87,33 @@ fun CollectionsScreen(
             taken = collections.orEmpty().map { it.name },
             onConfirm = { naming = false; onCreate(it) },
             onDismiss = { naming = false },
+        )
+    }
+}
+
+/** Up to three portraits, each partly under the previous one. The width is the same, for the names to be in line. */
+@Composable
+private fun Covers(covers: List<String>) {
+    Box(Modifier.width(104.dp).height(58.dp)) {
+        covers.take(3).withIndex().reversed().forEach { (i, cover) ->
+            val shape = RoundedCornerShape(10.dp)
+            Portrait(
+                cover,
+                Modifier.padding(start = 28.dp * i).size(48.dp, 58.dp).border(2.dp, MaterialTheme.colorScheme.surface, shape),
+                shape,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Learned(collection: PoemCollection) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.collection_learned, poemCount(collection.count), collection.learned))
+        LinearProgressIndicator(
+            progress = { collection.learned.toFloat() / collection.count },
+            drawStopIndicator = {},
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
         )
     }
 }

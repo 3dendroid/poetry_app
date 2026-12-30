@@ -99,6 +99,24 @@ class WritingViewModelTest {
     }
 
     @Test
+    fun `hint corrects one mistake, the others stay highlighted`() = runTest {
+        val vm = WritingViewModel(poems, add(PARUS), SavedStateHandle())
+        vm.line(1)
+        vm.onInput("Синеет туча одинокой")
+        vm.submit()
+        vm.marked()
+        vm.hint()
+        val line = vm.state.first { it is WritingState.Line && it.hinted != null } as WritingState.Line
+        assertEquals("Белеет туча одинокой", vm.input.value)
+        assertEquals(0..5, line.hinted)
+        assertEquals(listOf(Mark.Ok("Белеет"), Mark.Wrong("туча"), Mark.Ok("одинокой")), line.marks)
+        vm.hint()
+        assertNull((vm.state.first { it is WritingState.Line && it.hinted == 7..11 } as WritingState.Line).marks)
+        vm.onInput("Белеет парус одинокой!")
+        assertNull(vm.line(1).hinted)
+    }
+
+    @Test
     fun `input without words is not checked`() = runTest {
         val id = add("Раз\nДва")
         val vm = WritingViewModel(poems, id, SavedStateHandle())
@@ -130,11 +148,11 @@ class WritingViewModelTest {
         vm.submit()
         vm.marked()
         vm.write(PARUS.lines())
-        assertEquals(WritingState.Summary(11, 12, listOf("Белеет парус одинокой")), vm.summary())
+        assertEquals(WritingState.Summary(11, 12, listOf("Белеет парус одинокой"), poems.practice()), vm.summary())
         vm.again()
         vm.write(PARUS.lines())
         assertEquals(
-            WritingState.Summary(12, 12, emptyList()),
+            WritingState.Summary(12, 12, emptyList(), poems.practice()),
             vm.state.first { it is WritingState.Summary && it.clean == 12 },
         )
         assertTrue(poems.list().first().single().learned)
@@ -179,7 +197,7 @@ class WritingViewModelTest {
         vm.choose(8..15)
         assertEquals(8, vm.line(1).total)
         vm.write(text.subList(8, 16))
-        assertEquals(WritingState.Summary(8, 8, emptyList()), vm.summary())
+        assertEquals(WritingState.Summary(8, 8, emptyList(), poems.practice()), vm.summary())
         val clean = poems.poem(id).first()!!.lines.withIndex().filter { it.value.clean }.map { it.index }
         assertEquals((8..15).toList(), clean)
         assertNotNull(poems.list().first().single().lastAcceptedAt)
@@ -191,7 +209,7 @@ class WritingViewModelTest {
         val saved = SavedStateHandle()
         WritingViewModel(poems, id, saved).run { write(listOf("Раз")); summary() }
         val again = WritingViewModel(poems, id, saved)
-        assertEquals(WritingState.Summary(1, 1, emptyList()), again.state.first { it != WritingState.Loading })
+        assertEquals(WritingState.Summary(1, 1, emptyList(), poems.practice()), again.state.first { it != WritingState.Loading })
         assertNull(poems.poem(id).first()!!.attempt)
     }
 }

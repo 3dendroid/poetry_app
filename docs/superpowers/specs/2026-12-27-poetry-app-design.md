@@ -67,6 +67,7 @@ My poems                                  ⋮
 ### Collections
 
 - A collection has a unique name and any poems, from the library or your own; a poem can be in several. Taking a library poem into "My poems" or out of it does not change collections; deleting your own text removes it from them.
+- The list shows up to three portraits of the authors, the number of poems and how many are learned: those in "My poems" with all lines clean.
 - A collection can be renamed and deleted; the poems and progress stay.
 - Favourites and collections are saved to the file too. Loading joins collections with the same name; files from before collections still load.
 
@@ -77,20 +78,22 @@ The Sail                       line 3 of 12
 ───────────────────────────────────────────
 ✓ Белеет парус одинокой
 ✓ В тумане моря голубом!..
-> Что ищет он в стране дал|
+
+Что ищет он в стране дал|
+‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾
 
                [Hint a word]
 ```
 
-- The user types a line and presses Enter on the keyboard. The whole line is checked.
+- The user types a line and presses Enter on the keyboard. The whole line is checked. The current line is larger than the written ones, which are dimmed; a long one is wrapped.
 - **Correct:** the line is shown as in the original and the cursor moves to the next one.
-- **Incorrect:** the input stays, wrong and extra words are highlighted, and missing ones are marked. The correct text is not revealed. The line can be fixed and checked again.
-- **"Hint a word"** adds the next correct word after the correct beginning of the line; everything typed after that beginning is erased. Pressing it repeatedly can reveal the whole line. **[my call]**
+- **Incorrect:** the input stays, wrong and extra words are highlighted right in it, and missing ones are shown as gaps. The correct text is not revealed. The line can be fixed and checked again.
+- **"Hint a word"** corrects the first mistake: puts the right word in place of a wrong or missing one, or drops an extra one. The rest of the input stays, the new word is lit for a moment. Pressing it repeatedly can reveal the whole line. **[my call]**
 - A line is **clean** if it was accepted on the first check and without hints.
 - Empty input is not checked. Blank lines of the original are skipped automatically and not counted.
 - Keyboard autocorrection and suggestions are turned off in the field. Gboard ignores the usual request, so the field poses as a visible password.
 - An interrupted attempt is saved and can be resumed from the same line or started over.
-- At the end there is a summary: how many lines are clean, which are not, and an "Again" button.
+- At the end there is a summary: how many lines are clean, which are not, and an "Again" button. A card slides up with the days of practice of the last week and the number of days in a row.
 
 **Comparing lines [my call]**
 
@@ -108,6 +111,7 @@ The Sail                       line 3 of 12
 - Every line stores the result of its last check: clean or not. "14 of 20 lines" is the number of clean lines.
 - A poem is **learned** when all its lines are clean. After a later mistake the line stops being clean and the poem goes back to "learning".
 - "6 days ago" is the time of the last accepted line.
+- A day with at least one accepted line is a day of practice. Missed days are not commented on. The days are saved to the file too.
 
 ### 5. Adding and editing your own text
 

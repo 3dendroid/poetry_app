@@ -12,7 +12,7 @@ class WithoutSuggestionsTest {
         assertEquals(
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or sentences,
-            withoutSuggestions(InputType.TYPE_CLASS_TEXT or sentences),
+            withoutSuggestions(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or sentences),
         )
     }
 }

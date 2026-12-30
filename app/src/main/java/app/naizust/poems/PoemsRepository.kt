@@ -2,11 +2,13 @@ package app.naizust.poems
 
 import androidx.room.withTransaction
 import app.naizust.core.LineState
+import app.naizust.core.Practice
 import app.naizust.core.carryProgress
 import app.naizust.core.withoutInvisible
 import app.naizust.core.writingLines
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -99,9 +101,12 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
         val attempt = dao.attempt(id)?.takeIf { it.current == line } ?: return@withTransaction
         dao.setClean(id, line, !attempt.currentDirty)
         dao.touch(id, clock.millis())
+        dao.addPracticeDay(PracticeDayRow(LocalDate.now(clock).toEpochDay()))
         if (line == attempt.lastLine) dao.deleteAttempt(id)
         else dao.saveAttempt(attempt.copy(current = line + 1, currentDirty = false))
     }
+
+    suspend fun practice() = Practice(LocalDate.now(clock), dao.practiceDays().mapTo(mutableSetOf(), LocalDate::ofEpochDay))
 
     suspend fun exportJson(): String = db.withTransaction {
         val rows = dao.all()
@@ -121,6 +126,7 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
                         collected[collection.id].orEmpty().map { BackupRef(it.libraryId, places[it.poemId], it.title, it.author) },
                     )
                 },
+                practiceDays = dao.practiceDays(),
             ),
         )
     }
@@ -145,6 +151,7 @@ class PoemsRepository(private val db: PoemsDatabase, private val clock: Clock) {
                     }
                 }
             }
+            file.practiceDays.forEach { dao.addPracticeDay(PracticeDayRow(it)) }
             file.favoriteAuthors.forEach { collections.addFavorite(FavoriteRow(it)) }
             file.collections.forEach { collection ->
                 val id = collections.idByName(collection.name) ?: collections.insert(CollectionRow(name = collection.name))

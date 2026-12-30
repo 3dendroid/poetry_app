@@ -8,6 +8,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Relation
@@ -47,6 +48,10 @@ data class AttemptRow(
     val current: Int,
     val currentDirty: Boolean,
 )
+
+/** A day when a line was written correctly, see [java.time.LocalDate.toEpochDay]. */
+@Entity(tableName = "practice_days")
+data class PracticeDayRow(@PrimaryKey val day: Long)
 
 data class PoemWithLines(
     @Embedded val poem: PoemRow,
@@ -122,15 +127,21 @@ interface PoemsDao {
 
     @Query("DELETE FROM attempts WHERE poemId = :id")
     suspend fun deleteAttempt(id: Long)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addPracticeDay(row: PracticeDayRow)
+
+    @Query("SELECT day FROM practice_days ORDER BY day")
+    suspend fun practiceDays(): List<Long>
 }
 
 @Database(
     entities = [
-        PoemRow::class, LineRow::class, AttemptRow::class,
+        PoemRow::class, LineRow::class, AttemptRow::class, PracticeDayRow::class,
         FavoriteRow::class, CollectionRow::class, CollectionPoemRow::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(1, 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3)],
 )
 abstract class PoemsDatabase : RoomDatabase() {
     abstract fun poems(): PoemsDao

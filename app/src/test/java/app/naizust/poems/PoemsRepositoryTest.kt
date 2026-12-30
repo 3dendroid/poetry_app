@@ -5,8 +5,10 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.naizust.core.LineState
+import app.naizust.core.Practice
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
@@ -153,5 +155,29 @@ class PoemsRepositoryTest {
             }
         }
         assertEquals(0, left)
+    }
+
+    @Test
+    fun `day of an accepted line is a day of practice and goes to the file`() = runTest {
+        val today = LocalDate.of(2026, 12, 1)
+        val id = repo.add(own("Раз\nДва"))
+        repo.startAttempt(id, 0..1)
+        repo.markDirty(id, 0)
+        assertEquals(Practice(today, emptySet()), repo.practice())
+        repo.acceptLine(id, 0)
+        clock.now = clock.now.plusSeconds(24 * 3600)
+        repo.acceptLine(id, 1)
+        val practice = Practice(today.plusDays(1), setOf(today, today.plusDays(1)))
+        assertEquals(practice, repo.practice())
+
+        val json = repo.exportJson()
+        val other = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), PoemsDatabase::class.java).build()
+        val restored = PoemsRepository(other, clock)
+        repeat(2) { restored.importJson(json) }
+        assertEquals(practice, restored.practice())
+        other.close()
+        assertThrows(BadBackupException::class.java) {
+            kotlinx.coroutines.runBlocking { repo.importJson("""{"poems":[],"practiceDays":[${Long.MAX_VALUE}]}""") }
+        }
     }
 }

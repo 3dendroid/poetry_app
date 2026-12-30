@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.naizust.core.Mark
+import app.naizust.core.Practice
 import app.naizust.core.checkLine
 import app.naizust.core.hint as nextWord
 import app.naizust.core.parts
@@ -23,8 +24,17 @@ sealed interface WritingState {
     /** There is an unfinished attempt: resume it or start over. */
     data class Resume(val line: Int, val total: Int) : WritingState
     data class ChoosePart(val parts: List<PoemPart>, val total: Int) : WritingState
-    data class Line(val done: List<DoneLine>, val number: Int, val total: Int, val marks: List<Mark>?) : WritingState
-    data class Summary(val clean: Int, val total: Int, val notClean: List<String>) : WritingState
+    
+    /** [hinted] is the place of the word that has just been hinted. */
+    data class Line(
+        val done: List<DoneLine>,
+        val number: Int,
+        val total: Int,
+        val marks: List<Mark>?,
+        val hinted: IntRange? = null,
+    ) : WritingState
+    data class Summary(val clean: Int, val total: Int, val notClean: List<String>, val practice: Practice) :
+        WritingState
 }
 
 data class PoemPart(val lines: IntRange, val firstLine: String)
@@ -76,7 +86,7 @@ class WritingViewModel(
     override fun onInput(text: String) {
         saved[INPUT] = text
         val line = _state.value as? WritingState.Line ?: return
-        if (line.marks != null) _state.value = line.copy(marks = null)
+        if (line.marks != null || line.hinted != null) _state.value = line.copy(marks = null, hinted = null)
     }
 
     override fun submit() {
@@ -104,8 +114,14 @@ class WritingViewModel(
     override fun hint() = act {
         val poem = poem() ?: return@act
         val line = poem.attempt?.current ?: return@act
-        onInput(nextWord(poem.lines[line].text, input.value))
         poems.markDirty(id, line)
+        val expected = poem.lines[line].text
+        val hint = nextWord(expected, input.value)
+        val checked = (_state.value as? WritingState.Line)?.marks != null
+        onInput(hint.text)
+        // The other mistakes stay highlighted
+        val marks = if (checked) checkLine(expected, hint.text).takeIf { !it.accepted }?.marks else null
+        (_state.value as? WritingState.Line)?.let { _state.value = it.copy(marks = marks, hinted = hint.word) }
     }
 
     override fun resume() = act { poem()?.let { showLine(it) } }
@@ -143,11 +159,12 @@ class WritingViewModel(
         _state.value = WritingState.Line(done, done.size + 1, attempt.lines.count(), marks)
     }
 
-    private fun showSummary(poem: Poem, lines: IntRange) {
+    private suspend fun showSummary(poem: Poem, lines: IntRange) {
         saved[FINISHED] = intArrayOf(lines.first, lines.last)
         val written = poem.lines.slice(lines)
+        val notClean = written.filter { !it.clean }.map { it.text }
         _state.value =
-            WritingState.Summary(written.count { it.clean }, written.size, written.filter { !it.clean }.map { it.text })
+            WritingState.Summary(written.size - notClean.size, written.size, notClean, poems.practice())
     }
 
     private suspend fun poem() = poems.poem(id).first()

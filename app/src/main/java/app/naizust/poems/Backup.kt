@@ -3,6 +3,7 @@ package app.naizust.poems
 import app.naizust.core.searchForm
 import app.naizust.core.withoutInvisible
 import app.naizust.core.writingLines
+import java.time.LocalDate
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -31,13 +32,14 @@ data class BackupRef(val libraryId: String? = null, val own: Int? = null, val ti
 @Serializable
 data class BackupCollection(val name: String, val poems: List<BackupRef>)
 
-/** Files saved before collections appeared have only poems. */
+/** Files saved by the first versions have only poems. [practiceDays] are counted from 1970-01-01. */
 @Serializable
 data class BackupFile(
     @OptIn(ExperimentalSerializationApi::class) @EncodeDefault val format: Int = FORMAT,
     val poems: List<BackupPoem>,
     val favoriteAuthors: List<String> = emptyList(),
     val collections: List<BackupCollection> = emptyList(),
+    val practiceDays: List<Long> = emptyList(),
 )
 
 class BadBackupException(cause: Throwable? = null) : Exception("Not a file with saved poems", cause)
@@ -57,7 +59,7 @@ internal fun decodeBackup(json: String): BackupFile {
     } && file.collections.all { collection ->
         collection.name.isNotBlank() &&
             collection.poems.all { if (it.own == null) it.libraryId != null else it.libraryId == null && it.own in file.poems.indices }
-    }
+    } && file.practiceDays.all { it in 0..LocalDate.MAX.toEpochDay() }
     if (!valid) throw BadBackupException()
     return file.copy(poems = file.poems.map { it.copy(text = it.text.withoutInvisible()) })
 }
