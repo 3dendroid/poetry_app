@@ -33,6 +33,12 @@ def test_authors_have_years(tmp_path):
     assert years["Александр Пушкин"] == "1799–1837" and years.keys() == b.AUTHORS.keys()
 
 
+def test_authors_have_short_biographies(tmp_path):
+    bios = dict(build(tmp_path, [item()]).execute("SELECT name, bio FROM authors").fetchall())
+    assert bios.keys() == b.BIOS.keys() == b.AUTHORS.keys()
+    assert all(100 < len(bio) < 400 and bio.endswith(".") for bio in bios.values())
+
+
 def test_only_listed_authors_and_alias(tmp_path):
     con = build(tmp_path, [item(), item(author="Иосиф Бродский"), item(author="Апполон Григорьев")])
     assert [r[0] for r in con.execute("SELECT author FROM poems ORDER BY author")] == ["Александр Пушкин", "Аполлон Григорьев"]

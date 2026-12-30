@@ -17,6 +17,8 @@
     <string name="library_failed">The library could not be opened. The phone may be low on space</string>
     <string name="retry">Try again</string>
     <string name="author_poems">Poems: %1$d</string>
+    <string name="author_bio_more">Read more</string>
+    <string name="author_bio_less">Show less</string>
     <string name="author_search">Poem or line</string>
     <string name="author_nothing">Nothing found</string>
     <string name="filter_known">Well-known</string>

@@ -3,12 +3,15 @@ package app.naizust.ui.library
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.naizust.library.LibraryAuthor
 import app.naizust.library.LibraryItem
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,7 +29,7 @@ class AuthorScreenTest {
     private fun show(poems: AuthorPoems) = compose.setContent {
         AuthorScreen(
             name = "Александр Пушкин",
-            author = null,
+            author = LibraryAuthor("Александр Пушкин", 362, "1799–1837", "Родился в Москве."),
             query = "",
             poems = poems,
             favorite = false,
@@ -80,8 +83,18 @@ class AuthorScreenTest {
     }
 
     @Test
+    fun `biography is opened and closed`() {
+        show(AuthorPoems(listOf(arion), listOf(1820), hasKnown = false, decade = null, known = false))
+        compose.onNodeWithText("Родился в Москве.").assertIsDisplayed()
+        compose.onNodeWithText("Подробнее").performClick()
+        compose.onNodeWithText("Свернуть").performClick()
+        compose.onNodeWithText("Подробнее").assertIsDisplayed()
+    }
+
+    @Test
     fun `nothing found offers a reset`() {
         show(AuthorPoems(emptyList(), listOf(1820, 1830), hasKnown = true, decade = 1830, known = true))
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Сбросить поиск и фильтры"))
         compose.onNodeWithText("Сбросить поиск и фильтры").performClick()
         assertEquals(listOf<Any?>("reset"), events)
     }

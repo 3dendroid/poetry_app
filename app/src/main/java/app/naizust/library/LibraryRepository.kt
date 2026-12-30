@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-data class LibraryAuthor(val name: String, val count: Int, val years: String)
+data class LibraryAuthor(val name: String, val count: Int, val years: String, val bio: String)
 
 /** [known] poems are listed in tools/library/known.txt. */
 data class LibraryItem(
@@ -43,8 +43,8 @@ class LibraryRepository(private val open: suspend () -> SQLiteDatabase) {
     }
 
     suspend fun authors(): List<LibraryAuthor> =
-        query("SELECT author, COUNT(*), years FROM poems JOIN authors ON name = author GROUP BY author ORDER BY author_sort") {
-            LibraryAuthor(it.getString(0), it.getInt(1), it.getString(2))
+        query("SELECT author, COUNT(*), years, bio FROM poems JOIN authors ON name = author GROUP BY author ORDER BY author_sort") {
+            LibraryAuthor(it.getString(0), it.getInt(1), it.getString(2), it.getString(3))
         }
 
     /** Poems are already stored in title order. With a query works like [search], but finds everything. */

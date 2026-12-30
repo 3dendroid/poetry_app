@@ -21,6 +21,8 @@
     <string name="retry">Повторить</string>
 
     <string name="author_poems">Стихотворений: %1$d</string>
+    <string name="author_bio_more">Подробнее</string>
+    <string name="author_bio_less">Свернуть</string>
     <string name="author_search">Стихотворение или строка</string>
     <string name="author_nothing">Ничего не нашлось</string>
     <string name="filter_known">Известные</string>

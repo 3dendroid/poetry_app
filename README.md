@@ -21,6 +21,8 @@ python3 -m pytest tools/library && python3 tools/library/build_library.py <Poetr
 
 Well-known poems are listed in `tools/library/known.txt`: the id of the poem and, for people, its author and title. The list is chosen by hand.
 
+Short biographies of the authors are in `tools/library/bios.txt`; they are written for this app.
+
 Portraits `app/src/main/assets/portraits` are cut out of the Wikimedia Commons pictures listed in `tools/library/portraits.tsv` (needs Pillow):
 
 ```bash

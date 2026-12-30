@@ -12,6 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 AUTHORS = dict(line.split("\t") for line in (HERE / "authors.txt").read_text("utf-8").splitlines())
+BIOS = dict(line.split("\t") for line in (HERE / "bios.txt").read_text("utf-8").splitlines())
 ALIASES = {"Апполон Григорьев": "Аполлон Григорьев"}
 AUTHOR_SORT = {"К. Р.": "к р", "Черубина де Габриак": "габриак де черубина"}
 
@@ -56,7 +57,7 @@ WORD = re.compile(r"[^\W_](?:[^\W_]|[\u0300-\u036f])*(?:['’ʼ`](?:[^\W_]|[\u03
 SCHEMA = """
 CREATE TABLE poems(id TEXT PRIMARY KEY, author TEXT NOT NULL, author_sort TEXT NOT NULL,
                    title TEXT NOT NULL, year TEXT, known INTEGER NOT NULL, body TEXT NOT NULL);
-CREATE TABLE authors(name TEXT PRIMARY KEY, years TEXT NOT NULL);
+CREATE TABLE authors(name TEXT PRIMARY KEY, years TEXT NOT NULL, bio TEXT NOT NULL);
 CREATE VIRTUAL TABLE poems_fts USING fts4(content="", author, title, body);
 """
 
@@ -167,7 +168,7 @@ def build(xml, out, exclude, known=()):
     path.unlink(missing_ok=True)
     con = sqlite3.connect(path)
     con.executescript(SCHEMA)
-    con.executemany("INSERT INTO authors VALUES(?,?)", AUTHORS.items())
+    con.executemany("INSERT INTO authors VALUES(?,?,?)", [(name, years, BIOS[name]) for name, years in AUTHORS.items()])
     for rowid, poem in enumerate(poems, 1):
         con.execute("INSERT INTO poems(rowid, id, author, author_sort, title, year, body, known) VALUES(?,?,?,?,?,?,?,?)",
                     (rowid, *poem, poem[0] in known))

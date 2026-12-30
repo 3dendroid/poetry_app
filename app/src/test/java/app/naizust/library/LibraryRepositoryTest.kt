@@ -74,6 +74,7 @@ class LibraryRepositoryTest {
         val fet = authors.first { it.name == "Афанасий Фет" }
         assertEquals("1820–1892", fet.years)
         assertTrue(authors.all { Regex("\\d{4}–\\d{4}").matches(it.years) })
+        assertTrue("Шеншин" in fet.bio)
         assertEquals(fet.count, library.byAuthor("Афанасий Фет").size)
     }
 

@@ -24,10 +24,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.naizust.R
 import app.naizust.library.LibraryAuthor
@@ -43,6 +46,9 @@ import app.naizust.ui.TopBar
 
 /** The place of the search field in the list, after the header. */
 private const val SEARCH = 1
+
+/** The poems must stay in sight, the rest of the biography is opened with a button. */
+private const val BIOGRAPHY_LINES = 3
 
 @Composable
 fun AuthorScreen(
@@ -68,7 +74,12 @@ fun AuthorScreen(
             list,
             contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
         ) {
-            item { AuthorHeader(name, author) }
+            item {
+                Column {
+                    AuthorHeader(name, author)
+                    if (author != null) Biography(author.bio)
+                }
+            }
             stickyHeader {
                 Surface(Modifier.fillMaxWidth()) {
                     Column {
@@ -129,6 +140,20 @@ private fun Heart(favorite: Boolean, onFavorite: (Boolean) -> Unit) {
             stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add),
             tint = MaterialTheme.colorScheme.primary,
         )
+    }
+}
+
+@Composable
+private fun Biography(text: String) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Text(
+        text,
+        maxLines = if (open) Int.MAX_VALUE else BIOGRAPHY_LINES,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+    TextButton(onClick = { open = !open }, modifier = Modifier.padding(horizontal = 4.dp)) {
+        Text(stringResource(if (open) R.string.author_bio_less else R.string.author_bio_more))
     }
 }
 

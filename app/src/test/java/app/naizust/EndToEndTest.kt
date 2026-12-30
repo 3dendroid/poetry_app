@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -38,6 +40,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** The first poem of an author must be in sight on a small phone. Not for dialogs with a text field: at this size they never get idle in Robolectric. */
+private const val PHONE = "+w360dp-h640dp"
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -92,6 +98,7 @@ class EndToEndTest {
     }
 
     @Test
+    @Config(qualifiers = PHONE)
     fun `double tap on back closes one screen`() {
         start()
         tap("Иннокентий Анненский")
@@ -101,6 +108,7 @@ class EndToEndTest {
     }
 
     @Test
+    @Config(qualifiers = PHONE)
     fun `back shows the previous screen at once`() {
         start()
         tap("Иннокентий Анненский")
@@ -113,6 +121,7 @@ class EndToEndTest {
     }
 
     @Test
+    @Config(qualifiers = PHONE)
     fun `back gesture moves the whole page with the finger`() {
         start()
         tap("Иннокентий Анненский")
@@ -134,6 +143,7 @@ class EndToEndTest {
     }
 
     @Test
+    @Config(qualifiers = PHONE)
     fun `double tap on a poem opens it once`() {
         start()
         tap("Иннокентий Анненский")
@@ -181,6 +191,7 @@ class EndToEndTest {
         tap("Иннокентий Анненский")
         compose.onNodeWithContentDescription("Добавить в избранное").performClick()
         compose.waitUntilAtLeastOneExists(hasContentDescription("Убрать из избранного"), 5_000)
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(1) // the search, the poems are right below it
         tap("Ego")
         tap("В коллекцию")
         see("Новая коллекция")
@@ -197,7 +208,7 @@ class EndToEndTest {
         tap("Отмена")
         tap("Готово")
         back()
-        see("Стихотворений", substring = true)
+        see("Ego")
         back()
         see("Избранные")
 
