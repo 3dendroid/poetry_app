@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -25,7 +24,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -49,7 +47,6 @@ import app.naizust.ui.settings.SettingsScreen
 import app.naizust.ui.writing.WritingScreen
 import app.naizust.ui.writing.WritingViewModel
 import java.time.LocalDate
-import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 @Serializable data object Home
@@ -76,28 +73,20 @@ private fun NavController.back() { if (settled) popBackStack() }
 
 private fun NavController.open(route: Any) { if (settled) navigate(route) }
 
-/** Tabs replace each other, so that back always leads to the one the app started with. */
+/** Tabs replace each other, so that back always leads to the library. */
 private fun NavController.openTab(route: Any) {
     if (settled) navigate(route) {
-        popUpTo(graph.findStartDestination().id)
+        popUpTo<Library>()
         launchSingleTop = true
     }
 }
 
 @Composable
 fun NaizustApp(container: AppContainer) {
-    // Those who have something of their own go on with it, the others start with the library
-    var hasOwn by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(Unit) {
-        if (hasOwn == null) {
-            hasOwn = container.poems.list().first().isNotEmpty() || container.collections.list().first().isNotEmpty()
-        }
-    }
-    val startWithOwn = hasOwn ?: return
     val nav = rememberNavController()
     NavHost(
         nav,
-        startDestination = if (startWithOwn) Home else Library,
+        startDestination = Library,
         enterTransition = { fadeIn(tween(TRANSITION_MS)) },
         exitTransition = { fadeOut(tween(TRANSITION_MS)) },
         // By default the back gesture shrinks the page into a card over the previous one.

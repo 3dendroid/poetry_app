@@ -171,6 +171,7 @@ class EndToEndTest {
         see("выучено · сегодня")
 
         launch++
+        tap("Мои стихи")
         see("выучено · сегодня")
     }
 
@@ -201,6 +202,7 @@ class EndToEndTest {
         see("Избранные")
 
         launch++
+        tap("Мои стихи")
         see("1 стихотворение · выучено", substring = true)
         tap("О себе")
         tap("Ego")
@@ -219,12 +221,10 @@ class EndToEndTest {
         see("Здесь появятся стихи", substring = true)
         tap("Библиотека")
         see("Избранные")
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        see("Здесь появятся стихи", substring = true)
     }
 
     @Test
-    fun `starts with the library until there is something of your own`() {
+    fun `starts with the library and comes back to it`() {
         start()
         see("Автор или стихотворение")
         tap("Мои стихи")
@@ -242,6 +242,6 @@ class EndToEndTest {
         see("О зиме")
 
         launch++
-        see("О зиме")
+        see("Автор или стихотворение")
     }
 }

@@ -49,7 +49,7 @@ Learning
 ```
 
 - The two main screens, "Library" and "My poems", are tabs of a bar at the bottom.
-- The app opens "My poems" if there is a poem or a collection there, and "Library" otherwise. Back leads to the screen the app opened with.
+- The app always opens "Library", and back from "My poems" leads there.
 - Collections are a row of cards above the poems that scrolls sideways; without collections there is only the "Create" button.
 
 - Poems that have not been written for the longest time come first. Those never written come before all others, by date added. **[my call]**
