@@ -34,6 +34,9 @@ Success: the owner learns poems in this app instead of the old one, and the app 
 
 ```
 My poems                                  ⋮
+Collections                        + Create
+[ About winter ] [ About love ] [ Summer ] →
+Learning
 ┌─────────────────────────────────────────┐
 │ [portrait] Winter Morning               │
 │            Pushkin                      │
@@ -42,10 +45,12 @@ My poems                                  ⋮
 └─────────────────────────────────────────┘
                                   [+ Add]
 ───────────────────────────────────────────
-     [My poems]              Library
+      Library              [My poems]
 ```
 
-- The three main screens, "My poems", "Collections" and "Library", are tabs of a bar at the bottom.
+- The two main screens, "Library" and "My poems", are tabs of a bar at the bottom.
+- The app opens "My poems" if there is a poem or a collection there, and "Library" otherwise. Back leads to the screen the app opened with.
+- Collections are a row of cards above the poems that scrolls sideways; without collections there is only the "Create" button.
 
 - Poems that have not been written for the longest time come first. Those never written come before all others, by date added. **[my call]**
 - The "Add" button is always visible over the list and offers two options: from the library or your own text.
@@ -68,7 +73,8 @@ My poems                                  ⋮
 ### Collections
 
 - A collection has a unique name and any poems, from the library or your own; a poem can be in several. Taking a library poem into "My poems" or out of it does not change collections; deleting your own text removes it from them.
-- The list shows up to three portraits of the authors, the number of poems and how many are learned: those in "My poems" with all lines clean.
+- They live on the "My poems" screen, but their poems are not added to the ones being learned.
+- A card shows up to three portraits of the authors, the number of poems and how many are learned: those in "My poems" with all lines clean.
 - A collection can be renamed and deleted; the poems and progress stay.
 - Favourites and collections are saved to the file too. Loading joins collections with the same name; files from before collections still load.
 

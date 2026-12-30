@@ -13,13 +13,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import app.naizust.R
 
-/** The bar of the three main screens; the tab without an action is the current one. */
+/** The bar of the two main screens; the tab without an action is the current one. */
 @Composable
-fun Tabs(onHome: (() -> Unit)?, onCollections: (() -> Unit)?, onLibrary: (() -> Unit)?) {
+fun Tabs(onLibrary: (() -> Unit)?, onHome: (() -> Unit)?) {
     NavigationBar {
-        Tab(R.string.home_title, R.drawable.ic_bookmark, onHome)
-        Tab(R.string.collections_title, R.drawable.ic_collections, onCollections)
         Tab(R.string.library_title, R.drawable.ic_book, onLibrary)
+        Tab(R.string.home_title, R.drawable.ic_bookmark, onHome)
     }
 }
 

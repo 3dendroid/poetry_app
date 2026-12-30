@@ -31,10 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.naizust.R
+import app.naizust.poems.PoemCollection
 import app.naizust.poems.PoemSummary
 import app.naizust.ui.Menu
 import app.naizust.ui.MoreMenu
@@ -43,6 +46,7 @@ import app.naizust.ui.SecondaryButton
 import app.naizust.ui.Tabs
 import app.naizust.ui.TopBar
 import app.naizust.ui.ago
+import app.naizust.ui.collections.Collections
 import app.naizust.ui.linesOf
 import java.time.Instant
 import java.time.ZoneId
@@ -50,12 +54,14 @@ import java.time.ZoneId
 @Composable
 fun HomeScreen(
     poems: List<PoemSummary>?,
+    collections: List<PoemCollection>?,
     now: Instant,
     zone: ZoneId,
     onOpen: (Long) -> Unit,
     onAddFromLibrary: () -> Unit,
     onAddOwn: () -> Unit,
-    onCollections: () -> Unit,
+    onCollection: (Long) -> Unit,
+    onCreateCollection: (String) -> Unit,
     onSave: () -> Unit,
     onLoad: () -> Unit,
     onSettings: () -> Unit,
@@ -84,12 +90,28 @@ fun HomeScreen(
             }
         },
         floatingActionButton = { if (!poems.isNullOrEmpty()) AddMenu(onAddFromLibrary, onAddOwn) },
-        bottomBar = { Tabs(onHome = null, onCollections = onCollections, onLibrary = onAddFromLibrary) },
+        bottomBar = { Tabs(onLibrary = onAddFromLibrary, onHome = null) },
     ) { padding ->
-        when {
-            poems == null -> Unit
-            poems.isEmpty() -> Empty(Modifier.padding(padding), onAddFromLibrary, onAddOwn)
-            else -> PoemList(poems, now, zone, onOpen, padding)
+        if (poems != null && collections != null) {
+            LazyColumn(
+                Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(bottom = ButtonSpace),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item { Collections(collections, onCollection, onCreateCollection) }
+                if (poems.isEmpty()) {
+                    item { Empty(onAddFromLibrary, onAddOwn) }
+                } else {
+                    item {
+                        Text(
+                            stringResource(R.string.home_learning),
+                            Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp).semantics { heading() },
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    items(poems, key = { it.id }) { PoemCard(it, status(it, now, zone), onOpen) }
+                }
+            }
         }
     }
 }
@@ -98,22 +120,11 @@ fun HomeScreen(
 private val ButtonSpace = 88.dp
 
 @Composable
-private fun PoemList(poems: List<PoemSummary>, now: Instant, zone: ZoneId, onOpen: (Long) -> Unit, padding: PaddingValues) {
-    LazyColumn(
-        Modifier.padding(padding).fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = ButtonSpace),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(poems, key = { it.id }) { PoemCard(it, status(it, now, zone), onOpen) }
-    }
-}
-
-@Composable
 private fun PoemCard(poem: PoemSummary, status: String, onOpen: (Long) -> Unit) {
     Card(
         onClick = { onOpen(poem.id) },
         colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     ) {
         Row(
             Modifier.padding(12.dp),
@@ -171,10 +182,10 @@ private fun AddMenu(onAddFromLibrary: () -> Unit, onAddOwn: () -> Unit) {
 }
 
 @Composable
-private fun Empty(modifier: Modifier, onAddFromLibrary: () -> Unit, onAddOwn: () -> Unit) {
+private fun Empty(onAddFromLibrary: () -> Unit, onAddOwn: () -> Unit) {
     Column(
-        modifier.fillMaxSize().padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 72.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(

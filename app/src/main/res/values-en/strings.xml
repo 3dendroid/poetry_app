@@ -3,6 +3,7 @@
     <string name="cancel">Cancel</string>
     <string name="home_title">My poems</string>
     <string name="home_empty">The poems you are learning will appear here</string>
+    <string name="home_learning">Learning</string>
     <string name="add">Add</string>
     <string name="add_from_library">From the library</string>
     <string name="add_own">My own text</string>
@@ -25,7 +26,6 @@
     <string name="filter_no_date">No date</string>
     <string name="filter_reset">Reset search and filters</string>
     <string name="collections_title">Collections</string>
-    <string name="collections_empty">Gather poems by theme: about winter, about love, or the ones you would like to learn</string>
     <string name="collection_create">Create</string>
     <string name="collection_new">New collection</string>
     <string name="collection_taken">This collection already exists</string>

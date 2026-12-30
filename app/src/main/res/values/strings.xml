@@ -5,6 +5,7 @@
 
     <string name="home_title">Мои стихи</string>
     <string name="home_empty">Здесь появятся стихи, которые вы учите</string>
+    <string name="home_learning">Учу</string>
     <string name="add">Добавить</string>
     <string name="add_from_library">Из библиотеки</string>
     <string name="add_own">Свой текст</string>
@@ -30,7 +31,6 @@
     <string name="filter_reset">Сбросить поиск и фильтры</string>
 
     <string name="collections_title">Коллекции</string>
-    <string name="collections_empty">Здесь можно собрать стихи по темам: о зиме, о любви или те, что хочется выучить</string>
     <string name="collection_create">Создать</string>
     <string name="collection_new">Новая коллекция</string>
     <string name="collection_taken">Такая коллекция уже есть</string>

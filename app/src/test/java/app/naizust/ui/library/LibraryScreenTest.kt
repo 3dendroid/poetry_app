@@ -30,7 +30,6 @@ class LibraryScreenTest {
             onPoem = { events += it },
             onAddOwn = { events += "own" },
             onHome = { events += "home" },
-            onCollections = { events += "collections" },
         )
     }
 

@@ -37,7 +37,7 @@ class SettingsTest {
     @Test
     fun `starts in Russian and with the theme of the phone`() {
         ActivityScenario.launch(MainActivity::class.java).use { app ->
-            see("Здесь появятся стихи, которые вы учите")
+            see("Автор или стихотворение")
             assertEquals(Configuration.UI_MODE_NIGHT_YES, night(app))
         }
     }
@@ -45,6 +45,9 @@ class SettingsTest {
     @Test
     fun `theme and language change at once and are kept`() {
         ActivityScenario.launch(MainActivity::class.java).use { app ->
+            see("Мои стихи")
+            compose.onNodeWithText("Мои стихи").performClick()
+            see("Здесь появятся стихи, которые вы учите")
             compose.onNodeWithContentDescription("Меню").performClick()
             compose.onNodeWithText("Настройки").performClick()
             compose.onNodeWithText("Светлая").performClick()

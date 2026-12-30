@@ -61,11 +61,10 @@ fun LibraryScreen(
     onPoem: (String) -> Unit,
     onAddOwn: () -> Unit,
     onHome: () -> Unit,
-    onCollections: () -> Unit,
 ) {
     Scaffold(
         topBar = { TopBar(stringResource(R.string.library_title)) },
-        bottomBar = { Tabs(onHome = onHome, onCollections = onCollections, onLibrary = null) },
+        bottomBar = { Tabs(onLibrary = null, onHome = onHome) },
     ) { padding ->
         Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize().imePadding()) {
             SearchField(query, onQuery, R.string.library_search)

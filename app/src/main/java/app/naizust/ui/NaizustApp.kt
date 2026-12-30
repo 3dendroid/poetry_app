@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -24,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -32,7 +34,6 @@ import app.naizust.AppContainer
 import app.naizust.Settings
 import app.naizust.ui.about.AboutScreen
 import app.naizust.ui.collections.CollectionScreen
-import app.naizust.ui.collections.CollectionsScreen
 import app.naizust.ui.collections.CollectionsViewModel
 import app.naizust.ui.edit.EditScreen
 import app.naizust.ui.edit.EditViewModel
@@ -48,11 +49,11 @@ import app.naizust.ui.settings.SettingsScreen
 import app.naizust.ui.writing.WritingScreen
 import app.naizust.ui.writing.WritingViewModel
 import java.time.LocalDate
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 @Serializable data object Home
 @Serializable data object Library
-@Serializable data object Collections
 @Serializable data class Collection(val id: Long)
 @Serializable data class Author(val name: String)
 @Serializable data class LibraryPoem(val id: String)
@@ -75,15 +76,28 @@ private fun NavController.back() { if (settled) popBackStack() }
 
 private fun NavController.open(route: Any) { if (settled) navigate(route) }
 
-/** Tabs replace each other, so that back always leads to the first one. */
-private fun NavController.openTab(route: Any) { if (settled) navigate(route) { popUpTo<Home>() } }
+/** Tabs replace each other, so that back always leads to the one the app started with. */
+private fun NavController.openTab(route: Any) {
+    if (settled) navigate(route) {
+        popUpTo(graph.findStartDestination().id)
+        launchSingleTop = true
+    }
+}
 
 @Composable
 fun NaizustApp(container: AppContainer) {
+    // Those who have something of their own go on with it, the others start with the library
+    var hasOwn by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(Unit) {
+        if (hasOwn == null) {
+            hasOwn = container.poems.list().first().isNotEmpty() || container.collections.list().first().isNotEmpty()
+        }
+    }
+    val startWithOwn = hasOwn ?: return
     val nav = rememberNavController()
     NavHost(
         nav,
-        startDestination = Home,
+        startDestination = if (startWithOwn) Home else Library,
         enterTransition = { fadeIn(tween(TRANSITION_MS)) },
         exitTransition = { fadeOut(tween(TRANSITION_MS)) },
         // By default the back gesture shrinks the page into a card over the previous one.
@@ -94,7 +108,6 @@ fun NaizustApp(container: AppContainer) {
     ) {
         composable<Home> { HomeRoute(container, nav) }
         composable<Library> { LibraryRoute(container, nav) }
-        composable<Collections> { CollectionsRoute(container, nav) }
         composable<Collection> { CollectionRoute(container, nav, it.toRoute<Collection>().id) }
         composable<Author> { entry ->
             val author = entry.toRoute<Author>().name
@@ -131,6 +144,8 @@ fun NaizustApp(container: AppContainer) {
 private fun HomeRoute(container: AppContainer, nav: NavController) {
     val vm = viewModel { HomeViewModel(container.poems) }
     val poems by vm.poems.collectAsStateWithLifecycle()
+    val collectionsVm = viewModel { CollectionsViewModel(container.collections) }
+    val collections by collectionsVm.collections.collectAsStateWithLifecycle()
     var now by remember { mutableStateOf(container.clock.instant()) }
     LifecycleResumeEffect(Unit) {
         now = container.clock.instant()
@@ -147,12 +162,14 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
     }
     HomeScreen(
         poems = poems,
+        collections = collections,
         now = now,
         zone = container.clock.zone,
         onOpen = { nav.open(MyPoem(it)) },
-        onAddFromLibrary = { nav.open(Library) },
+        onAddFromLibrary = { nav.openTab(Library) },
         onAddOwn = { nav.open(Edit()) },
-        onCollections = { nav.openTab(Collections) },
+        onCollection = { nav.open(Collection(it)) },
+        onCreateCollection = collectionsVm::create,
         onSave = { save.launch("naizust-${LocalDate.now(container.clock)}.json") },
         onLoad = { load.launch(arrayOf("*/*")) },
         onSettings = { nav.open(Preferences) },
@@ -191,21 +208,7 @@ private fun LibraryRoute(container: AppContainer, nav: NavController) {
         onAuthor = { nav.open(Author(it)) },
         onPoem = { nav.open(LibraryPoem(it)) },
         onAddOwn = { nav.open(Edit()) },
-        onHome = nav::back,
-        onCollections = { nav.openTab(Collections) },
-    )
-}
-
-@Composable
-private fun CollectionsRoute(container: AppContainer, nav: NavController) {
-    val vm = viewModel { CollectionsViewModel(container.collections) }
-    val collections by vm.collections.collectAsStateWithLifecycle()
-    CollectionsScreen(
-        collections,
-        onOpen = { nav.open(Collection(it)) },
-        onCreate = vm::create,
-        onHome = nav::back,
-        onLibrary = { nav.openTab(Library) },
+        onHome = { nav.openTab(Home) },
     )
 }
 

@@ -94,7 +94,6 @@ class EndToEndTest {
     @Test
     fun `double tap on back closes one screen`() {
         start()
-        tap("Из библиотеки")
         tap("Иннокентий Анненский")
         see("Ego")
         doubleTap(compose.onNodeWithContentDescription("Назад"))
@@ -104,7 +103,6 @@ class EndToEndTest {
     @Test
     fun `back shows the previous screen at once`() {
         start()
-        tap("Из библиотеки")
         tap("Иннокентий Анненский")
         see("Ego")
         compose.mainClock.autoAdvance = false
@@ -117,7 +115,6 @@ class EndToEndTest {
     @Test
     fun `back gesture moves the whole page with the finger`() {
         start()
-        tap("Из библиотеки")
         tap("Иннокентий Анненский")
         see("Ego")
         val before = compose.onNodeWithText("Ego").fetchSemanticsNode().boundsInRoot
@@ -139,7 +136,6 @@ class EndToEndTest {
     @Test
     fun `double tap on a poem opens it once`() {
         start()
-        tap("Из библиотеки")
         tap("Иннокентий Анненский")
         see("Ego")
         doubleTap(compose.onNodeWithText("Ego"))
@@ -152,7 +148,6 @@ class EndToEndTest {
     @Test
     fun `find, take, write with a mistake, write clean, restart`() {
         start()
-        tap("Из библиотеки")
         see("Иннокентий Анненский")
         compose.onNode(hasSetTextAction()).performTextReplacement("белеет парус одинокой")
         tap("Парус")
@@ -182,7 +177,6 @@ class EndToEndTest {
     @Test
     fun `favorite author and collections`() {
         start()
-        tap("Из библиотеки")
         tap("Иннокентий Анненский")
         compose.onNodeWithContentDescription("Добавить в избранное").performClick()
         compose.waitUntilAtLeastOneExists(hasContentDescription("Убрать из избранного"), 5_000)
@@ -207,7 +201,6 @@ class EndToEndTest {
         see("Избранные")
 
         launch++
-        tap("Коллекции")
         see("1 стихотворение · выучено", substring = true)
         tap("О себе")
         tap("Ego")
@@ -223,10 +216,32 @@ class EndToEndTest {
         compose.onNodeWithContentDescription("Меню").performClick()
         tap("Удалить коллекцию")
         tap("Да, удалить")
-        see("Здесь можно собрать", substring = true)
+        see("Здесь появятся стихи", substring = true)
         tap("Библиотека")
         see("Избранные")
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         see("Здесь появятся стихи", substring = true)
+    }
+
+    @Test
+    fun `starts with the library until there is something of your own`() {
+        start()
+        see("Автор или стихотворение")
+        tap("Мои стихи")
+        tap("Из библиотеки")
+        see("Автор или стихотворение")
+        tap("Мои стихи")
+        see("Здесь появятся стихи", substring = true)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        see("Автор или стихотворение")
+        tap("Мои стихи")
+        tap("Создать")
+        see("Название")
+        compose.onNode(hasSetTextAction()).performTextReplacement("О зиме")
+        tap("Сохранить")
+        see("О зиме")
+
+        launch++
+        see("О зиме")
     }
 }

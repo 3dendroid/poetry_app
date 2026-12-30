@@ -8,7 +8,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.naizust.poems.PoemCollection
 import app.naizust.poems.PoemSummary
 import java.time.Instant
 import java.time.ZoneOffset
@@ -29,15 +31,17 @@ class HomeScreenTest {
     private var message by mutableStateOf<HomeMessage?>(null)
     private val events = mutableListOf<String>()
 
-    private fun show(vararg poems: PoemSummary) = compose.setContent {
+    private fun show(vararg poems: PoemSummary, collections: List<PoemCollection> = emptyList()) = compose.setContent {
         HomeScreen(
             poems = poems.toList(),
+            collections = collections,
             now = now,
             zone = ZoneOffset.UTC,
             onOpen = { events += "open $it" },
             onAddFromLibrary = { events += "library" },
             onAddOwn = { events += "own" },
-            onCollections = { events += "collections" },
+            onCollection = { events += "collection $it" },
+            onCreateCollection = { events += "create $it" },
             onSave = { events += "save" },
             onLoad = { events += "load" },
             onSettings = { events += "settings" },
@@ -78,6 +82,18 @@ class HomeScreenTest {
         compose.onNodeWithText("Свой текст").performClick()
         compose.onNodeWithText("Библиотека").performClick()
         assertEquals(listOf("library", "own", "library"), events)
+    }
+
+    @Test
+    fun `collections are above the poems`() {
+        show(
+            poem(1, "Парус", 0, 12, null),
+            collections = listOf("О зиме", "О любви", "О море", "О дружбе").mapIndexed { i, name -> PoemCollection(i + 1L, name, 5, 2) },
+        )
+        compose.onNodeWithText("Парус").assertIsDisplayed()
+        compose.onNodeWithText("О зиме").assertIsDisplayed()
+        compose.onNodeWithText("О дружбе").performScrollTo().performClick()
+        assertEquals(listOf("collection 4"), events)
     }
 
     @Test
