@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -38,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -177,6 +179,15 @@ private fun LineField(input: String, marks: List<Mark>?, hinted: IntRange?, acti
         glow.snapTo(if (hinted == null) 0f else 1f)
         glow.animateTo(0f, tween(HINT_MS))
     }
+    val highlight by rememberUpdatedState(
+        when {
+            marks != null -> LineMarks(marks, SpanStyle(colors.error, background = colors.errorContainer))
+            hinted != null -> HintedWord(hinted, colors.primaryContainer.copy(alpha = glow.value))
+            else -> null
+        },
+    )
+    // Always the same object: with another one the field restarts the input, and the keyboard closes and opens again
+    val look = remember { OutputTransformation { highlight?.run { transformOutput() } } }
     WithoutSuggestions {
         BasicTextField(
             state = field,
@@ -194,11 +205,7 @@ private fun LineField(input: String, marks: List<Mark>?, hinted: IntRange?, acti
             textStyle = CurrentLine.copy(color = colors.onSurface),
             cursorBrush = SolidColor(colors.primary),
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
-            outputTransformation = when {
-                marks != null -> LineMarks(marks, SpanStyle(colors.error, background = colors.errorContainer))
-                hinted != null -> HintedWord(hinted, colors.primaryContainer.copy(alpha = glow.value))
-                else -> null
-            },
+            outputTransformation = look,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
                 autoCorrectEnabled = false,

@@ -4,6 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher.Companion.expectValue
@@ -112,6 +115,30 @@ class WritingScreenTest {
             case = typed
             compose.onNodeWithText(shown).assertIsDisplayed()
         }
+    }
+
+    /** Every restart of the input makes the keyboard close and open again. */
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun `mistakes and hints do not restart the keyboard`() {
+        var starts = 0
+        val counter = PlatformTextInputInterceptor { request, next -> starts++; next.startInputMethod(request) }
+        val line = WritingState.Line(emptyList(), 1, 12, null)
+        var state by mutableStateOf(line)
+        input = "Что она"
+        compose.setContent {
+            InterceptPlatformTextInput(counter) { WritingScreen("", state, input, NoActions, {}) }
+        }
+        compose.waitForIdle()
+        assertEquals(1, starts)
+        state = line.copy(marks = listOf(Mark.Ok("Что"), Mark.Wrong("она")))
+        compose.waitForIdle()
+        assertEquals("after a mistake", 1, starts)
+        input = "Что ищет"
+        state = line.copy(hinted = 4..7)
+        compose.waitForIdle()
+        assertEquals("after a hint", 1, starts)
+        compose.onNodeWithText("Что ищет").assertExists()
     }
 
     @Test
