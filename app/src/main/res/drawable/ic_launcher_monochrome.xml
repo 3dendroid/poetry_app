@@ -1,0 +1,42 @@
+<!-- The same cat for themed icons: the phone paints everything in one colour, so the eyes are holes and the book is an outline -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="55"
+        android:scaleX="0.95"
+        android:scaleY="0.95"
+        android:translateY="-1">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M35,57V33C35,29 38,28 41,30L48,35.5Q54,34 60,35.5L67,30C70,28 73,29 73,33V57V59.5C66,59.5 59,60.5 54,64C49,60.5 42,59.5 35,59.5ZM38.8,46.5a6.2,6.2 0 1 1 12.4,0a6.2,6.2 0 1 1 -12.4,0ZM56.8,46.5a6.2,6.2 0 1 1 12.4,0a6.2,6.2 0 1 1 -12.4,0ZM51.8,53.5H56.2L54,56.2Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M43.7,46.5a1.9,4.7 0 1 1 3.8,0a1.9,4.7 0 1 1 -3.8,0ZM60.5,46.5a1.9,4.7 0 1 1 3.8,0a1.9,4.7 0 1 1 -3.8,0Z" />
+        <path
+            android:pathData="M54,64C47,59 38,58 28,59V78C38,77 47,78 54,83C61,78 70,77 80,78V59C70,58 61,59 54,64Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2.4" />
+        <path
+            android:pathData="M54,65V81"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2.4" />
+        <path
+            android:pathData="M35,70.5Q42,70.5 48,73.5M60,73.5Q66,70.5 73,70.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2.4" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M38,57H47V61.5A4.5,4.5 0 0 1 38,61.5ZM61,57H70V61.5A4.5,4.5 0 0 1 61,61.5Z" />
+    </group>
+</vector>

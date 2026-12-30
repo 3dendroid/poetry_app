@@ -169,6 +169,7 @@ The reminder is off until the owner turns it on: about 18:00 every day, one noti
 
 A book: paper and burgundy in the light theme, lamplight and amber in the dark one; titles and poems in the Literata typeface. The rest of a poem line that does not fit is indented, not to look like a new line. Moving between screens takes 0.1 s; with the back gesture the page follows the finger.
 
+- The icon is Pushkin's learned cat reading a book, on burgundy (chosen by the owner), with a separate one-colour drawing for themed icons.
 - Buttons: the main action of a screen is filled, all others are outlined (`SecondaryButton`), deleting is red. Bare text is never a button.
 - Contrast is at least 4.5:1 for text and 3:1 for borders of buttons and fields. The result of a line is read out by the screen reader by itself.
 
