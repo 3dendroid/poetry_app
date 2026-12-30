@@ -159,7 +159,7 @@ private fun HomeRoute(container: AppContainer, nav: NavController) {
         onAddOwn = { nav.open(Edit()) },
         onCollection = { nav.open(Collection(it)) },
         onCreateCollection = collectionsVm::create,
-        onSave = { save.launch("naizust-${LocalDate.now(container.clock)}.json") },
+        onSave = { save.launch("stihi-${LocalDate.now(container.clock)}.json") },
         onLoad = { load.launch(arrayOf("*/*")) },
         onSettings = { nav.open(Preferences) },
         onAbout = { nav.open(About) },

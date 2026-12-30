@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Наизусть</string>
+    <string name="app_name" translatable="false">Стихи</string>
     <string name="back">Назад</string>
     <string name="cancel">Отмена</string>
 
